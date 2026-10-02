@@ -1,0 +1,139 @@
+/* Containers page. Uses the colour tokens from style.css */
+
+:root {
+  --st-run: #1b7f52;
+  --st-warn: #a86a00;
+  --st-bad: #c0392b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --st-run: #4cd694;
+    --st-warn: #f0b64a;
+    --st-bad: #ff7b7b;
+  }
+}
+
+.summary {
+  margin: -1rem 0 1.25rem;
+  color: var(--muted);
+}
+
+/* ---------- Table ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.containers {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.containers th {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.containers td {
+  padding: 0.65rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+
+.containers tbody tr:last-child td { border-bottom: 0; }
+
+.containers tbody tr:hover {
+  background: color-mix(in srgb, var(--tile) 55%, transparent);
+}
+
+.containers .name { font-weight: 600; }
+
+.image {
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.col-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- Status badge ---------- */
+
+.status {
+  --c: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+
+.status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-running { --c: var(--st-run); }
+.status-paused, .status-restarting { --c: var(--st-warn); }
+.status-dead, .status-removing { --c: var(--st-bad); }
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.actions form { margin: 0; }
+
+.btn {
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btn:hover {
+  color: var(--btn, var(--accent));
+  border-color: var(--btn, var(--accent));
+}
+
+.btn-start { --btn: var(--st-run); }
+.btn-stop { --btn: var(--st-bad); }
+.btn-restart { --btn: var(--st-warn); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}

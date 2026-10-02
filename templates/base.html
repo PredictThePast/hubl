@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Hubl{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+{% set bp = request.blueprint %}
+<nav class="topbar">
+    <a class="brand" href="{{ url_for('home.index') }}">hubl</a>
+    <div class="nav-links">
+        <a href="{{ url_for('home.index') }}"{% if bp == 'home' %} aria-current="page"{% endif %}>Home</a>
+        {% if 'containers' in active_modules %}
+        <a href="{{ url_for('containers.list_all') }}"{% if bp == 'containers' %} aria-current="page"{% endif %}>Containers</a>
+        {% endif %}
+        {% if 'logs' in active_modules %}
+        <a href="{{ url_for('logs.index') }}"{% if bp == 'logs' %} aria-current="page"{% endif %}>Logs</a>
+        {% endif %}
+        {% if 'vms' in active_modules %}
+        <a href="{{ url_for('vms.list_all') }}"{% if bp == 'vms' %} aria-current="page"{% endif %}>VMs</a>
+        {% endif %}
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes" role="status">
+    {% for category, message in messages %}
+    <p class="flash {{ category }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

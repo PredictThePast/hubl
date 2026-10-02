@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Virtual machines</h1>
+<table>
+  <tr><th>Name</th><th>Status</th><th>CPUs</th><th>RAM (MB)</th><th>Actions</th></tr>
+  {% for v in vms %}
+  <tr>
+    <td>{{ v.name }}</td>
+    <td>{{ "running" if v.active else "stopped" }}</td>
+    <td>{{ v.cpus }}</td>
+    <td>{{ v.ram_mb }}</td>
+    <td>
+      {% for op in ["start", "shutdown", "reboot", "destroy"] %}
+      <form method="post" action="{{ url_for('vms.run_action', name=v.name, action=op) }}" style="display:inline">
+        <button>{{ op }}</button>
+      </form>
+      {% endfor %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

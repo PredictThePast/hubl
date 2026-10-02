@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/home.css') }}">
+{% endblock %}
+
+{% block title %}Home – Hubl{% endblock %}
+ 
+{% block content %}
+{% set icons_base = config.ICON_BASE_URL %}
+<h1>Temporairo</h1>
+ 
+{% if not groups %}
+<p class="empty">No bookmarks yet. Add some to <code>data/bookmarks.json</code>.</p>
+{% endif %}
+ 
+{% for group_name, items in groups.items() %}
+<section class="group">
+  <h2>{{ group_name }} <span class="count">{{ items|length }}</span></h2>
+  <div class="cards">
+    {% for b in items %}
+    <a class="card" href="{{ b.url }}" target="_blank" rel="noopener noreferrer">
+      <span class="card-icon">
+        <span class="card-fallback" aria-hidden="true">{{ b.name[:1]|upper }}</span>
+        {% if b.icon %}
+        <img src="{{ icons_base }}/{{ b.icon }}.svg" alt="" loading="lazy" onerror="this.remove()">
+        {% endif %}
+      </span>
+      <span class="card-name">{{ b.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% endblock %}
+ 

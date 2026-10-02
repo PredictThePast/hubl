@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/containers.css') }}">
+{% endblock %}
+{% block title %}Containers – Hubl{% endblock %}
+
+{% block content %}
+<h1>Containers</h1>
+
+{% if not containers %}
+<p class="empty">No containers found.</p>
+{% else %}
+{% set running = containers|selectattr('status', 'equalto', 'running')|list|length %}
+<p class="summary">{{ running }} of {{ containers|length }} running</p>
+
+<div class="table-wrap">
+  <table class="containers">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Image</th>
+        <th>Status</th>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in containers %}
+      {# stopped containers can only be started; running ones can be stopped or restarted #}
+      {% set is_up = c.status in ["running", "restarting", "paused"] %}
+      <tr>
+        <td class="name">{{ c.name }}</td>
+        <td><span class="image" title="{{ c.image }}">{{ c.image }}</span></td>
+        <td><span class="status status-{{ c.status }}">{{ c.status }}</span></td>
+        <td class="col-actions">
+          <div class="actions">
+            {% for op in (["stop", "restart"] if is_up else ["start"]) %}
+            <form method="post" action="{{ url_for('containers.run_action', name=c.name, action=op) }}">
+              <button type="submit" class="btn btn-{{ op }}">{{ op }}</button>
+            </form>
+            {% endfor %}
+            <a class="btn" href="{{ url_for('logs.view', name=c.name) }}">logs</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
