@@ -26,7 +26,17 @@ def create_app():
     @app.context_processor
     def inject_modules():
         return {"active_modules": active_modules}
-
+    
+    #rever esta parte!!! isto vs cached assets do nginx
+    @app.url_defaults
+    def add_static_version(endpoint, values):
+        if endpoint == "static" and "filename" in values:
+            path = os.path.join(app.static_folder, values["filename"])
+            try:
+                values["v"] = int(os.path.getmtime(path))
+            except OSError:
+                pass
+        
     return app
 
 app = create_app()

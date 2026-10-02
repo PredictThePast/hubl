@@ -1,22 +1,52 @@
 {% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/virtm.css') }}">
+{% endblock %}
+{% block title %}Virtual machines – Hubl{% endblock %}
+
 {% block content %}
 <h1>Virtual machines</h1>
-<table>
-  <tr><th>Name</th><th>Status</th><th>CPUs</th><th>RAM (MB)</th><th>Actions</th></tr>
-  {% for v in vms %}
-  <tr>
-    <td>{{ v.name }}</td>
-    <td>{{ "running" if v.active else "stopped" }}</td>
-    <td>{{ v.cpus }}</td>
-    <td>{{ v.ram_mb }}</td>
-    <td>
-      {% for op in ["start", "shutdown", "reboot", "destroy"] %}
-      <form method="post" action="{{ url_for('vms.run_action', name=v.name, action=op) }}" style="display:inline">
-        <button>{{ op }}</button>
-      </form>
+
+{% if not vms %}
+<p class="empty">No virtual machines found.</p>
+{% else %}
+{% set running = vms|selectattr('active')|list|length %}
+<p class="summary">{{ running }} of {{ vms|length }} running</p>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th class="num">CPUs</th>
+        <th class="num">RAM (MB)</th>
+        <th class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in vms %}
+      {% set state = "running" if v.active else "stopped" %}
+      <tr>
+        <td class="name">{{ v.name }}</td>
+        <td><span class="status status-{{ state }}">{{ state }}</span></td>
+        <td class="num">{{ v.cpus }}</td>
+        <td class="num">{{ v.ram_mb }}</td>
+        <td class="col-actions">
+          <div class="actions">
+            {# stopped VMs can only be started; running ones can be shut down, rebooted or force-stopped #}
+            {% for op in (["Shutdown", "Reboot", "Destroy"] if v.active else ["Start"]) %}
+            <form method="post" action="{{ url_for('vms.run_action', name=v.name, action=op) }}"
+                  {% if op == "destroy" %}onsubmit='return confirm({{ ("Force power off " ~ v.name ~ "?")|tojson }})'{% endif %}>
+              <button type="submit" class="btn btn-{{ op }}">{{ op }}</button>
+            </form>
+            {% endfor %}
+          </div>
+        </td>
+      </tr>
       {% endfor %}
-    </td>
-  </tr>
-  {% endfor %}
-</table>
+    </tbody>
+  </table>
+</div>
+{% endif %}
 {% endblock %}

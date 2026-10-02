@@ -6,38 +6,56 @@
     <title>{% block title %}Hubl{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/flash.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
-{% set bp = request.blueprint %}
-<nav class="topbar">
-    <a class="brand" href="{{ url_for('home.index') }}">hubl</a>
-    <div class="nav-links">
-        <a href="{{ url_for('home.index') }}"{% if bp == 'home' %} aria-current="page"{% endif %}>Home</a>
-        {% if 'containers' in active_modules %}
-        <a href="{{ url_for('containers.list_all') }}"{% if bp == 'containers' %} aria-current="page"{% endif %}>Containers</a>
-        {% endif %}
-        {% if 'logs' in active_modules %}
-        <a href="{{ url_for('logs.index') }}"{% if bp == 'logs' %} aria-current="page"{% endif %}>Logs</a>
-        {% endif %}
-        {% if 'vms' in active_modules %}
-        <a href="{{ url_for('vms.list_all') }}"{% if bp == 'vms' %} aria-current="page"{% endif %}>VMs</a>
-        {% endif %}
+    {% set current = request.blueprint %}
+
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home.index') }}">Hubl</a>
+        <nav class="nav-links" aria-label="Main">
+            <a href="{{ url_for('home.index') }}"{% if current == 'home' %} aria-current="page"{% endif %}>Home</a>
+            {% if 'containers' in active_modules %}
+            <a href="{{ url_for('containers.list_all') }}"{% if current == 'containers' %} aria-current="page"{% endif %}>Containers</a>
+            {% endif %}
+            {% if 'logs' in active_modules %}
+            <a href="{{ url_for('logs.index') }}"{% if current == 'logs' %} aria-current="page"{% endif %}>Logs</a>
+            {% endif %}
+            {% if 'vms' in active_modules %}
+            <a href="{{ url_for('vms.list_all') }}"{% if current == 'vms' %} aria-current="page"{% endif %}>VMs</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="toasts" aria-label="Notifications">
+        {% for category, message in messages %}
+        {% set kind = 'error' if category in ('error', 'danger') else category %}
+        <div class="toast toast-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">
+            <span class="toast-icon" aria-hidden="true"></span>
+            <p class="toast-text">{{ message }}</p>
+            <button type="button" class="toast-close" aria-label="Dismiss">&times;</button>
+        </div>
+        {% endfor %}
     </div>
-</nav>
+    {% endif %}
+    {% endwith %}
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-  <div class="flashes" role="status">
-    {% for category, message in messages %}
-    <p class="flash {{ category }}">{{ message }}</p>
-    {% endfor %}
-  </div>
-  {% endif %}
-{% endwith %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
 
-<main>
-{% block content %}{% endblock %}
-</main>
+    <div id="loading" class="loading" hidden role="status" aria-live="polite">
+        <div class="loading-box">
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="loading-text">Working…</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/flashes.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/loading.js') }}" defer></script>
 </body>
 </html>

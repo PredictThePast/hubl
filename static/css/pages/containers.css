@@ -68,7 +68,7 @@
   color: var(--muted);
 }
 
-.col-actions {
+.containers .containers .col-actions {
   text-align: right;
   white-space: nowrap;
 }

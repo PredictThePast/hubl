@@ -4,14 +4,18 @@
 {% endblock %}
 {% block title %}Containers – Hubl{% endblock %}
 
+
 {% block content %}
+{% set verbs = {"start": "Starting", "stop": "Stopping", "restart": "Restarting"} %}
 <h1>Containers</h1>
+
 
 {% if not containers %}
 <p class="empty">No containers found.</p>
 {% else %}
 {% set running = containers|selectattr('status', 'equalto', 'running')|list|length %}
 <p class="summary">{{ running }} of {{ containers|length }} running</p>
+
 
 <div class="table-wrap">
   <table class="containers">
@@ -34,11 +38,13 @@
         <td class="col-actions">
           <div class="actions">
             {% for op in (["stop", "restart"] if is_up else ["start"]) %}
-            <form method="post" action="{{ url_for('containers.run_action', name=c.name, action=op) }}">
-              <button type="submit" class="btn btn-{{ op }}">{{ op }}</button>
+            <form method="post"
+                  action="{{ url_for('containers.run_action', name=c.name, action=op) }}"
+                  data-loading="{{ verbs[op] }} {{ c.name }}…">
+              <button type="submit" class="btn btn-{{ op }}">{{ op|capitalize }}</button>
             </form>
             {% endfor %}
-            <a class="btn" href="{{ url_for('logs.view', name=c.name) }}">logs</a>
+            <a class="btn" href="{{ url_for('logs.view', name=c.name) }}">Logs</a>
           </div>
         </td>
       </tr>

@@ -74,26 +74,6 @@ code {
 
 .empty { color: var(--muted); }
 
-/* ---------- Flash messages ---------- */
-
-.flashes {
-  max-width: 1100px;
-  margin: 1rem auto 0;
-  padding: 0 1.5rem;
-}
-
-.flash {
-  margin: 0 0 0.5rem;
-  padding: 0.7rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--flash, var(--accent));
-  border-radius: 8px;
-}
-
-.flash.success { --flash: #2f9e6b; }
-.flash.error, .flash.danger { --flash: #d64545; }
-.flash.warning { --flash: #d9930d; }
 
 /* ---------- Small screens ---------- */
 

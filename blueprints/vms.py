@@ -14,6 +14,7 @@ def list_all():
 
 @bp.route("/<name>/<action>", methods=["POST"])
 def run_action(name, action):
+    action = action.lower()
     if action not in ("start", "shutdown", "reboot", "destroy"):
         flash("Invalid action", "error")
         return redirect(url_for("vms.list_all"))

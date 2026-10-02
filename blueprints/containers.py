@@ -1,25 +1,39 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from docker.errors import APIError, NotFound
+from flask import Blueprint, flash, redirect, render_template, url_for
+
 from services import docker_client
 
 bp = Blueprint("containers", __name__, url_prefix="/containers")
+
+PAST_TENSE = {"start": "started", "stop": "stopped", "restart": "restarted"}
+
 
 @bp.route("/")
 def list_all():
     try:
         items = docker_client.list_all()
     except Exception as e:
-        flash(f"Error connecting to Docker: {e}", "error")
+        flash(f"Could not connect to Docker: {e}", "error")
         items = []
     return render_template("containers/list.html", containers=items)
 
+
 @bp.route("/<name>/<action>", methods=["POST"])
 def run_action(name, action):
-    if action not in ("start", "stop", "restart"):
-        flash("Invalid action", "error")
+    action = action.lower()
+    if action not in PAST_TENSE:
+        flash(f"Unknown action '{action}'.", "error")
         return redirect(url_for("containers.list_all"))
+
     try:
         docker_client.run_action(name, action)
-        flash(f"{action} on {name}: OK", "ok")
+    except NotFound:
+        flash(f"Container '{name}' was not found.", "error")
+    except APIError as e:
+        flash(f"Docker could not {action} '{name}': {e.explanation or e}", "error")
     except Exception as e:
-        flash(f"Error: {e}", "error")
+        flash(f"Could not {action} '{name}': {e}", "error")
+    else:
+        flash(f"Container '{name}' {PAST_TENSE[action]} successfully.", "success")
+
     return redirect(url_for("containers.list_all"))
