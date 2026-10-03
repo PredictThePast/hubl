@@ -135,5 +135,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.btn-shutdown, .btn-reboot { --btn: var(--st-warn); }
-.btn-destroy { --btn: var(--st-bad); }
+.btn-start    { --btn: var(--st-run); }
+.btn-shutdown { --btn: var(--st-warn); }
+.btn-reboot   { --btn: var(--st-warn); }
+.btn-destroy  { --btn: var(--st-bad); }

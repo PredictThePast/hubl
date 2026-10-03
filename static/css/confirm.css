@@ -1,0 +1,68 @@
+.confirm {
+  width: min(420px, calc(100vw - 2rem));
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);
+  animation: confirm-in 0.18s ease-out;
+}
+
+.confirm::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.confirm-box { padding: 1.25rem 1.4rem 1.1rem; }
+
+.confirm-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.confirm-text {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.confirm-btn {
+  padding: 0.45rem 1rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.confirm-btn:hover { border-color: var(--accent); }
+
+.confirm-btn-danger {
+  color: #fff;
+  background: #d64545;
+  border-color: #d64545;
+}
+
+.confirm-btn-danger:hover {
+  background: #bf3a3a;
+  border-color: #bf3a3a;
+}
+
+@keyframes confirm-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm { animation: none; }
+}

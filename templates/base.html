@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/flash.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/confirm.css') }}">
     {% block head %}{% endblock %}
 </head>
 <body>
@@ -19,9 +20,6 @@
             <a href="{{ url_for('home.index') }}"{% if current == 'home' %} aria-current="page"{% endif %}>Home</a>
             {% if 'containers' in active_modules %}
             <a href="{{ url_for('containers.list_all') }}"{% if current == 'containers' %} aria-current="page"{% endif %}>Containers</a>
-            {% endif %}
-            {% if 'logs' in active_modules %}
-            <a href="{{ url_for('logs.index') }}"{% if current == 'logs' %} aria-current="page"{% endif %}>Logs</a>
             {% endif %}
             {% if 'vms' in active_modules %}
             <a href="{{ url_for('vms.list_all') }}"{% if current == 'vms' %} aria-current="page"{% endif %}>VMs</a>
@@ -54,6 +52,17 @@
             <p class="loading-text">Working…</p>
         </div>
     </div>
+
+    <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <form method="dialog" class="confirm-box">
+            <h2 id="confirm-title" class="confirm-title">Are you sure?</h2>
+            <p id="confirm-text" class="confirm-text"></p>
+            <div class="confirm-actions">
+                <button type="submit" value="cancel" class="confirm-btn" autofocus>Cancel</button>
+                <button type="submit" value="confirm" class="confirm-btn confirm-btn-danger" id="confirm-ok">Confirm</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="{{ url_for('static', filename='js/flashes.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/loading.js') }}" defer></script>

@@ -18,7 +18,6 @@ class Config:
     DEBUG = _bool("FLASK_DEBUG", "false")
 
     ENABLE_CONTAINERS = _bool("ENABLE_CONTAINERS")
-    ENABLE_LOGS = _bool("ENABLE_LOGS")
     ENABLE_VMS = _bool("ENABLE_VMS", "true") and bool(LIBVIRT_URI)
 
     ICON_BASE_URL = os.environ.get(

@@ -37,3 +37,18 @@ def run_action(name, action):
         flash(f"Container '{name}' {PAST_TENSE[action]} successfully.", "success")
 
     return redirect(url_for("containers.list_all"))
+
+@bp.route("/<name>/logs")
+def logs(name):
+    try:
+        content = docker_client.get_logs(name)
+    except NotFound:
+        flash(f"Container '{name}' was not found.", "error")
+        return redirect(url_for("containers.list_all"))
+    except APIError as e:
+        flash(f"Docker could not read logs for '{name}': {e.explanation or e}", "error")
+        return redirect(url_for("containers.list_all"))
+    except Exception as e:
+        flash(f"Could not read logs for '{name}': {e}", "error")
+        return redirect(url_for("containers.list_all"))
+    return render_template("containers/logs.html", name=name, content=content)

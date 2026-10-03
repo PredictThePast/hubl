@@ -3,6 +3,13 @@ from services import kvm_client
 
 bp = Blueprint("vms", __name__, url_prefix="/vms")
 
+ACTIONS = {
+    "start": "started",
+    "shutdown": "asked to shut down",
+    "reboot": "asked to reboot",
+    "destroy": "forced off",
+}
+
 @bp.route("/")
 def list_all():
     try:
@@ -15,12 +22,15 @@ def list_all():
 @bp.route("/<name>/<action>", methods=["POST"])
 def run_action(name, action):
     action = action.lower()
-    if action not in ("start", "shutdown", "reboot", "destroy"):
-        flash("Invalid action", "error")
+    if action not in ACTIONS:
+        flash(f"Unknown action '{action}'.", "error")
         return redirect(url_for("vms.list_all"))
+
     try:
         kvm_client.run_action(name, action)
-        flash(f"{action} on {name}: OK", "ok")
     except Exception as e:
-        flash(f"Error: {e}", "error")
+        flash(f"Could not {action} '{name}': {e}", "error")
+    else:
+        flash(f"VM '{name}' {ACTIONS[action]}.", "success")
+
     return redirect(url_for("vms.list_all"))

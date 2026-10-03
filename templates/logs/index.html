@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block content %}
-<h1>Logs</h1>
-<ul>
-  {% for c in containers %}
-  <li><a href="{{ url_for('logs.view', name=c.name) }}">{{ c.name }}</a></li>
-  {% endfor %}
-</ul>
-{% endblock %}

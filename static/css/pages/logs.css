@@ -1,0 +1,105 @@
+.logs-top {
+  position: sticky;
+  top: 62px;
+  z-index: 5;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.back-link:hover { color: var(--accent); }
+
+.logs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.logs-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+}
+.logs-title h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.logs-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.logs-name {
+  color: var(--ink);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.logs-tools { display: flex; gap: 0.5rem; }
+
+.tool {
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.tool:hover { color: var(--accent); border-color: var(--accent); }
+.tool[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.tool:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tool:disabled:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+#log-bottom { min-width: 6.2rem; }
+
+.log-view {
+  min-height: 12rem;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 80%, black);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  white-space: pre;
+  tab-size: 4;
+}
+.log-view.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.log-view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .log-view { font-size: 0.75rem; }
+}

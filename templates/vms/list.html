@@ -4,14 +4,19 @@
 {% endblock %}
 {% block title %}Virtual machines – Hubl{% endblock %}
 
+
 {% block content %}
+{% set labels = {"start": "Start", "shutdown": "Shutdown", "reboot": "Reboot", "destroy": "Force off"} %}
+{% set verbs = {"start": "Starting", "shutdown": "Shutting down", "reboot": "Rebooting", "destroy": "Forcing off"} %}
 <h1>Virtual machines</h1>
+
 
 {% if not vms %}
 <p class="empty">No virtual machines found.</p>
 {% else %}
 {% set running = vms|selectattr('active')|list|length %}
 <p class="summary">{{ running }} of {{ vms|length }} running</p>
+
 
 <div class="table-wrap">
   <table class="data-table">
@@ -35,10 +40,16 @@
         <td class="col-actions">
           <div class="actions">
             {# stopped VMs can only be started; running ones can be shut down, rebooted or force-stopped #}
-            {% for op in (["Shutdown", "Reboot", "Destroy"] if v.active else ["Start"]) %}
-            <form method="post" action="{{ url_for('vms.run_action', name=v.name, action=op) }}"
-                  {% if op == "destroy" %}onsubmit='return confirm({{ ("Force power off " ~ v.name ~ "?")|tojson }})'{% endif %}>
-              <button type="submit" class="btn btn-{{ op }}">{{ op }}</button>
+            {% for op in (["shutdown", "reboot", "destroy"] if v.active else ["start"]) %}
+            <form method="post"
+                  action="{{ url_for('vms.run_action', name=v.name, action=op) }}"
+                  data-loading="{{ verbs[op] }} {{ v.name }}…"
+                  {% if op == "destroy" %}
+                  data-confirm="This cuts the power to {{ v.name }}. Unsaved data in the VM will be lost."
+                  data-confirm-title="Force off {{ v.name }}?"
+                  data-confirm-label="Force off"
+                  {% endif %}>
+              <button type="submit" class="btn btn-{{ op }}">{{ labels[op] }}</button>
             </form>
             {% endfor %}
           </div>

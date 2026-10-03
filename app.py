@@ -1,4 +1,5 @@
 from importlib import import_module
+import os
 
 from flask import Flask
 from config import Config
@@ -6,7 +7,6 @@ from blueprints import home
 
 MODULES = [
     ("containers", Config.ENABLE_CONTAINERS),
-    ("logs", Config.ENABLE_LOGS),
     ("vms", Config.ENABLE_VMS),
 ]
 
