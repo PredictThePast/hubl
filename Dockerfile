@@ -17,4 +17,4 @@ USER appuser
 
 EXPOSE 5050
 
-CMD ["gunicorn", "-b", "0.0.0.0:5000", "-w", "2", "--timeout", "60", "app:app"]
+CMD ["gunicorn", "-b", "0.0.0.0:5050", "-w", "2", "--timeout", "60", "app:app"]
