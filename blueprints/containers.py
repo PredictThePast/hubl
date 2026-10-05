@@ -5,8 +5,8 @@ from services import docker_client
 
 bp = Blueprint("containers", __name__, url_prefix="/containers")
 
+SELF_NAME = "hubl"
 PAST_TENSE = {"start": "started", "stop": "stopped", "restart": "restarted"}
-
 
 @bp.route("/")
 def list_all():
@@ -15,7 +15,7 @@ def list_all():
     except Exception as e:
         flash(f"Could not connect to Docker: {e}", "error")
         items = []
-    return render_template("containers/list.html", containers=items)
+    return render_template("containers/list.html", containers=items, self_name=SELF_NAME)
 
 
 @bp.route("/<name>/<action>", methods=["POST"])
@@ -23,6 +23,10 @@ def run_action(name, action):
     action = action.lower()
     if action not in PAST_TENSE:
         flash(f"Unknown action '{action}'.", "error")
+        return redirect(url_for("containers.list_all"))
+
+    if name == SELF_NAME and action in ("stop", "restart"):
+        flash("Hubl cannot stop or restart itself from its own interface.", "error")
         return redirect(url_for("containers.list_all"))
 
     try:

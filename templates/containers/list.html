@@ -31,13 +31,15 @@
       {% for c in containers %}
       {# stopped containers can only be started; running ones can be stopped or restarted #}
       {% set is_up = c.status in ["running", "restarting", "paused"] %}
+      {% set is_self = c.name == self_name %}
       <tr>
         <td class="name">{{ c.name }}</td>
         <td><span class="image" title="{{ c.image }}">{{ c.image }}</span></td>
         <td><span class="status status-{{ c.status }}">{{ c.status }}</span></td>
         <td class="col-actions">
           <div class="actions">
-            {% for op in (["stop", "restart"] if is_up else ["start"]) %}
+            {% set ops = [] if is_self else (["stop", "restart"] if is_up else ["start"]) %}
+            {% for op in ops %}
             <form method="post"
                   action="{{ url_for('containers.run_action', name=c.name, action=op) }}"
                   data-loading="{{ verbs[op] }} {{ c.name }}…">
