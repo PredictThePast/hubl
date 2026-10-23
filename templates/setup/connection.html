@@ -1,0 +1,26 @@
+{% extends "setup/base.html" %}
+
+{% block back %}
+<a class="back-link" href="{{ back_url }}">← {{ back_label }}</a>
+{% endblock %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block step %}{{ step_no }}{% endblock %}
+
+{% block content %}
+<form method="post">
+  <label>{{ label }}
+    <small>{{ hint }}</small>
+    <input name="value" type="text" value="{{ value }}" autocomplete="off" required>
+  </label>
+
+  {% if result %}
+    <div class="flash {{ 'success' if result[0] else 'error' }}">{{ result[1] }}</div>
+  {% endif %}
+
+  <div class="actions">
+    <button type="submit" name="action" value="save">Continue</button>
+    <button type="submit" name="action" value="test" class="secondary first">Test connection</button>
+  </div>
+</form>
+{% endblock %}

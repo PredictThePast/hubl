@@ -1,9 +1,39 @@
-from config import Config
+from services import settings
+
+
+class LibvirtUnavailable(Exception):
+    """Raised when libvirt is missing or not configured."""
 
 
 def _conn():
-    import libvirt
-    return libvirt.open(Config.LIBVIRT_URI)
+    # Lazy import: libvirt-python is optional
+    try:
+        import libvirt
+    except ImportError as e:
+        raise LibvirtUnavailable("libvirt-python is not installed.") from e
+    uri = (settings.get("libvirt.uri") or "").strip()
+    if not uri:
+        raise LibvirtUnavailable("The libvirt URI is not configured.")
+    return libvirt.open(uri)
+
+
+def test_connection(uri=None):
+    """Used by the setup wizard's 'Test connection' button. Returns (ok, message)."""
+    try:
+        import libvirt
+    except ImportError:
+        return False, "libvirt-python is not installed."
+    uri = (uri or settings.get("libvirt.uri") or "").strip()
+    if not uri:
+        return False, "Enter a URI (e.g. qemu:///system)."
+    try:
+        conn = libvirt.open(uri)
+    except Exception as e:
+        return False, f"Failed: {e}"
+    try:
+        return True, f"Connected ({conn.getType()}, {len(conn.listAllDomains())} VMs)."
+    finally:
+        conn.close()
 
 
 def list_all():

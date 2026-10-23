@@ -6,8 +6,20 @@ from config import Config
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
-def _client():
-    return docker.DockerClient(base_url=Config.DOCKER_HOST)
+def _client(host=None):
+    return docker.DockerClient(base_url=host or settings.get("docker.host"))
+
+
+def test_connection(host=None):
+    """Used by the setup wizard's 'Test connection' button. Returns (ok, message)."""
+    try:
+        client = _client(host)
+        client.ping()
+        version = client.version().get("Version", "?")
+        count = len(client.containers.list(all=True))
+        return True, f"Connected (Docker {version}, {count} containers)."
+    except Exception as e:
+        return False, f"Failed: {e}"
 
 
 def get_logs(name, lines=200):

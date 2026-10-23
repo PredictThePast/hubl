@@ -1,0 +1,29 @@
+{% extends "setup/base.html" %}
+{% block title %}Modules{% endblock %}
+{% block step %}2{% endblock %}
+
+{% block content %}
+<form method="post">
+  <label class="check">
+    <input type="checkbox" name="containers" {{ 'checked' if containers }}>
+    <span>Containers
+      <small>Manage Docker containers (start, stop, restart, logs).</small>
+    </span>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="vms" {{ 'checked' if vms }}>
+    <span>Virtual machines
+      <small>Manage KVM/libvirt VMs.
+      {% if not libvirt_available %}
+        <strong>libvirt-python is not installed in this container.</strong>
+      {% endif %}
+      </small>
+    </span>
+  </label>
+
+  <p class="step">You can change this later in the settings.</p>
+
+  <div class="actions"><button type="submit">Continue</button></div>
+</form>
+{% endblock %}
