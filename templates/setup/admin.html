@@ -1,0 +1,29 @@
+{% extends "setup/base.html" %}
+{% block title %}Administrator account{% endblock %}
+{% block step %}1{% endblock %}
+
+{% block content %}
+<form method="post">
+  {% if token_required %}
+  <label>Setup token
+    <small>Printed in the container logs.</small>
+    <input name="token" type="text" autocomplete="off" required>
+  </label>
+  {% endif %}
+
+  <label>Username
+    <input name="username" type="text" autocomplete="username" required>
+  </label>
+
+  <label>Password
+    <small>At least 10 characters.</small>
+    <input name="password" type="password" minlength="10" autocomplete="new-password" required>
+  </label>
+
+  <label>Confirm password
+    <input name="confirm" type="password" autocomplete="new-password" required>
+  </label>
+
+  <div class="actions"><button type="submit">Continue</button></div>
+</form>
+{% endblock %}

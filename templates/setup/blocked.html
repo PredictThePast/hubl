@@ -1,0 +1,8 @@
+{% extends "setup/layout.html" %}
+{% block title %}Setup already started{% endblock %}
+{% block step %}1{% endblock %}
+
+{% block content %}
+<p>An administrator account already exists, but setup was not finished.</p>
+<p>Run <code>python manage.py reset-password</code> on the server to continue.</p>
+{% endblock %}

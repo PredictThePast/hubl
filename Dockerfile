@@ -15,6 +15,7 @@ COPY --chown=appuser:appuser . .
 
 USER appuser
 
-EXPOSE 5050
+EXPOSE 5000
 
-CMD ["gunicorn", "-b", "0.0.0.0:5050", "-w", "2", "--timeout", "60", "app:app"]
+COPY entrypoint.sh ./entrypoint.sh
+CMD ["sh", "./entrypoint.sh"]

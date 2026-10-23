@@ -1,4 +1,5 @@
 from docker.errors import APIError, NotFound
+from services import settings
 from flask import Blueprint, flash, redirect, render_template, url_for
 
 from services import docker_client
@@ -7,6 +8,40 @@ bp = Blueprint("containers", __name__, url_prefix="/containers")
 
 SELF_NAME = "hubl"
 PAST_TENSE = {"start": "started", "stop": "stopped", "restart": "restarted"}
+
+
+class LibvirtUnavailable(Exception):
+    """Raised when libvirt is missing or not configured."""
+
+def _conn():
+    # Lazy import: libvirt-python is optional
+    try:
+        import libvirt
+    except ImportError as e:
+        raise LibvirtUnavailable("libvirt-python is not installed.") from e
+    uri = (settings.get("libvirt.uri") or "").strip()
+    if not uri:
+        raise LibvirtUnavailable("The libvirt URI is not configured.")
+    return libvirt.open(uri)
+
+
+def test_connection(uri=None):
+    """Used by the setup wizard's 'Test connection' button. Returns (ok, message)."""
+    try:
+        import libvirt
+    except ImportError:
+        return False, "libvirt-python is not installed."
+    uri = (uri or settings.get("libvirt.uri") or "").strip()
+    if not uri:
+        return False, "Enter a URI (e.g. qemu:///system)."
+    try:
+        conn = libvirt.open(uri)
+    except Exception as e:
+        return False, f"Failed: {e}"
+    try:
+        return True, f"Connected ({conn.getType()}, {len(conn.listAllDomains())} VMs)."
+    finally:
+        conn.close()
 
 @bp.route("/")
 def list_all():
