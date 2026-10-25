@@ -1,0 +1,38 @@
+{% extends "setup/base.html" %}
+
+{% block back %}
+<a class="back-link" href="{{ back_url }}">← {{ back_label }}</a>
+{% endblock %}
+
+{% block title %}Administrator account{% endblock %}
+{% block step %}4{% endblock %}
+
+{% block content %}
+<dl class="summary">
+  <div><dt>Containers</dt><dd>{{ 'Enabled' if summary.containers else 'Disabled' }}</dd></div>
+  {% if summary.containers %}
+  <div><dt>Docker host</dt><dd>{{ summary.docker_host }}</dd></div>
+  {% endif %}
+  <div><dt>Virtual machines</dt><dd>{{ 'Enabled' if summary.vms else 'Disabled' }}</dd></div>
+  {% if summary.vms %}
+  <div><dt>libvirt URI</dt><dd>{{ summary.libvirt_uri }}</dd></div>
+  {% endif %}
+</dl>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username
+    <input name="username" type="text" value="{{ username }}" autocomplete="username" required>
+  </label>
+
+  <label>Password
+    <input name="password" type="password" autocomplete="new-password" required>
+  </label>
+
+  <label>Confirm password
+    <input name="confirm" type="password" autocomplete="new-password" required>
+  </label>
+
+  <div class="actions"><button type="submit">Finish setup</button></div>
+</form>
+{% endblock %}

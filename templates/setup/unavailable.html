@@ -1,0 +1,16 @@
+{% extends "setup/base.html" %}
+{% block title %}Setup locked{% endblock %}
+{% block stepline %}{% endblock %}
+
+{% block content %}
+{% if state == "missing" %}
+  <p>No setup token has been generated yet.</p>
+{% elif state == "expired" %}
+  <p>The setup token has expired.</p>
+{% else %}
+  <p>Too many wrong attempts. The token has been locked.</p>
+{% endif %}
+<p>Generate a new one on the server:</p>
+<p><code>docker compose exec hubl flask --app app setup-token</code></p>
+<p>Then reload this page.</p>
+{% endblock %}

@@ -1,15 +1,21 @@
 import os
 
 import click
-from flask import Flask, abort, redirect, request, url_for
+from flask import Flask, abort, g, redirect, request, session, url_for
 
-from blueprints import containers, home, setup, vms
+from blueprints import auth, containers, home, setup, vms
 from config import Config
 from database import db, migrate
 import database.models  # noqa: F401
-from services import settings
+from database.models import User
+from services import settings, setup_token
+
+from flask import flash, render_template
+from flask_wtf.csrf import CSRFError
+from services.security import csrf, limiter
 
 MODULE_BLUEPRINTS = {"containers", "vms"}
+PUBLIC_ENDPOINTS = {"static", "auth.login"}
 
 
 def create_app():
@@ -19,13 +25,16 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
 
-    # Always register every blueprint; disabled modules return 404 below
-    app.register_blueprint(setup.bp)#temp route only for setup
+    csrf.init_app(app)
+    limiter.init_app(app)
+
+    app.register_blueprint(setup.bp)
+    app.register_blueprint(auth.bp)
     app.register_blueprint(home.bp)
     app.register_blueprint(containers.bp)
     app.register_blueprint(vms.bp)
 
-    # Must be registered BEFORE module_guard (runs in registration order)
+    # Guards run in registration order: setup -> auth -> module
     @app.before_request
     def setup_guard():
         if request.endpoint == "static":
@@ -39,14 +48,50 @@ def create_app():
         return None
 
     @app.before_request
+    def auth_guard():
+        g.user = None
+        if request.blueprint == "setup" or request.endpoint == "static":
+            return None
+
+        user_id = session.get("user_id")
+        user = db.session.get(User, user_id) if user_id else None
+        if user is not None and user.is_active:
+            g.user = user
+
+        if g.user is None and request.endpoint not in PUBLIC_ENDPOINTS:
+            session.pop("user_id", None)
+            target = request.full_path.rstrip("?") if request.method == "GET" else None
+            return redirect(url_for("auth.login", next=target))
+        return None
+
+    @app.before_request
     def module_guard():
         bp = request.blueprint
         if bp in MODULE_BLUEPRINTS and not settings.is_module_active(bp):
             abort(404)
 
     @app.context_processor
-    def inject_modules():
-        return {"active_modules": settings.active_modules()}
+    def inject_globals():
+        user = g.get("user")
+        return {
+            "active_modules": settings.active_modules(),
+            "current_user": user,
+            "can": lambda code: bool(user and user.can(code)),
+        }
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(e):
+        flash("The form expired or was invalid. Please try again.", "error")
+        return redirect("/")
+
+    @app.errorhandler(429)
+    def too_many_requests(e):
+        if request.endpoint == "auth.login":
+            flash("Too many failed attempts. Try again in a few minutes.", "error")
+            return render_template(
+                "auth/login.html", next=request.form.get("next", "")
+            ), 429
+        return "Too many requests.", 429
 
     # Cache-busting for static files (review vs nginx cached assets)
     @app.url_defaults
@@ -64,6 +109,19 @@ def create_app():
         from database.seed import seed
         seed()
         click.echo("Permissions and default roles are up to date.")
+
+    @app.cli.command("setup-token")
+    def setup_token_command():
+        """Generate a new one-time setup token (only while setup is incomplete)."""
+        if settings.setup_complete():
+            click.echo("Setup is already complete. No token needed.")
+            return
+        token = setup_token.issue()
+        minutes = int(setup_token.TOKEN_TTL.total_seconds() // 60)
+        click.echo("=" * 60)
+        click.echo(f"HUBL SETUP TOKEN: {token}")
+        click.echo(f"Valid for {minutes} minutes. Open /setup/ and paste it.")
+        click.echo("=" * 60)
 
     return app
 

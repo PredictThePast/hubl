@@ -1,7 +1,7 @@
 import re
 
 import docker
-from config import Config
+from services import settings
 
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 

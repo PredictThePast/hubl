@@ -9,6 +9,7 @@
 
 {% block content %}
 <form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>{{ label }}
     <small>{{ hint }}</small>
     <input name="value" type="text" value="{{ value }}" autocomplete="off" required>

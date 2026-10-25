@@ -1,0 +1,14 @@
+{% extends "setup/base.html" %}
+{% block title %}Unlock setup{% endblock %}
+{% block stepline %}<p class="step">Prove that you control this server.</p>{% endblock %}
+
+{% block content %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Setup token
+    <small>Printed in the container logs at startup: <code>docker compose logs hubl</code></small>
+    <input name="token" type="text" autocomplete="off" autofocus required>
+  </label>
+  <div class="actions"><button type="submit">Unlock</button></div>
+</form>
+{% endblock %}

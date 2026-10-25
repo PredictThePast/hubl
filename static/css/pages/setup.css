@@ -104,3 +104,14 @@ code { padding: 0.1em 0.4em; border-radius: 6px; background: var(--tile); font-s
   font-size: 0.9rem;
 }
 .back-link:hover { color: var(--accent); }
+
+.summary {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  background: var(--tile);
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.summary div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; text-align: right; overflow-wrap: anywhere; }

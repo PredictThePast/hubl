@@ -2,6 +2,7 @@ import os
 import secrets
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 
 load_dotenv()
 
@@ -34,6 +35,16 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    SESSION_COOKIE_NAME = "hubl_session"
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    # Only enable when served over HTTPS, otherwise the browser drops the cookie
+    SESSION_COOKIE_SECURE = _bool("COOKIE_SECURE", "false")
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=int(os.environ.get("SESSION_HOURS", 8)))
+
+    MIN_PASSWORD_LENGTH = int(os.environ.get("MIN_PASSWORD_LENGTH", 10))
+
+    WTF_CSRF_TIME_LIMIT = None
 
     DOCKER_HOST = os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock")
     LIBVIRT_URI = os.environ.get("LIBVIRT_URI", "").strip()

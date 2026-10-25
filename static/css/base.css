@@ -74,6 +74,52 @@ code {
 
 .empty { color: var(--muted); }
 
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.user-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.user-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--tile);
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+
+.user-box form { margin: 0; }
+
+.logout-btn {
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.logout-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 600px) {
+  .user-label { display: none; }  /* keep only the avatar on small screens */
+}
+
 
 /* ---------- Small screens ---------- */
 

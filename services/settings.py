@@ -51,3 +51,11 @@ def active_modules():
 
 def setup_complete():
     return bool(get("setup_complete"))
+
+def delete(*keys, commit=True):
+    for key in keys:
+        row = db.session.get(Setting, key)
+        if row is not None:
+            db.session.delete(row)
+    if commit:
+        db.session.commit()
