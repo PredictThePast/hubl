@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Access denied - Hubl{% endblock %}
+
+{% block content %}
+<h1>Access denied</h1>
+<p class="empty">Your account does not have permission to do this.</p>
+<p><a href="{{ url_for('home.index') }}">Back to home</a></p>
+{% endblock %}

@@ -1,0 +1,22 @@
+# Endpoints any logged-in user may call (login/logout/static are also handled elsewhere)
+ALWAYS_ALLOWED = {"static", "auth.login", "auth.logout"}
+
+# endpoint -> required permission code (None = any logged-in user)
+ENDPOINT_PERMISSIONS = {
+    "home.index": None,
+    "containers.list_all": "containers.view",
+    "containers.logs": "containers.logs",
+    "vms.list_all": "vms.view",
+}
+
+
+def required_permission(endpoint, view_args):
+    """Return (known, code). known=False means the endpoint is not mapped (deny)."""
+    if endpoint == "containers.run_action":
+        return True, "containers.control"
+    if endpoint == "vms.run_action":
+        action = (view_args or {}).get("action", "").lower()
+        return True, "vms.destroy" if action == "destroy" else "vms.control"
+    if endpoint in ENDPOINT_PERMISSIONS:
+        return True, ENDPOINT_PERMISSIONS[endpoint]
+    return False, None

@@ -39,10 +39,11 @@
         <td class="col-actions">
           <div class="actions">
             {% set ops = [] if is_self else (["stop", "restart"] if is_up else ["start"]) %}
-            {% for op in ops %}
+            {% for op in ops if can('containers.control') %}
             <form method="post"
                   action="{{ url_for('containers.run_action', name=c.name, action=op) }}"
                   data-loading="{{ verbs[op] }} {{ c.name }}…">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-{{ op }}">{{ op|capitalize }}</button>
             </form>
             {% endfor %}

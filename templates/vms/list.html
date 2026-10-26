@@ -40,7 +40,7 @@
         <td class="col-actions">
           <div class="actions">
             {# stopped VMs can only be started; running ones can be shut down, rebooted or force-stopped #}
-            {% for op in (["shutdown", "reboot", "destroy"] if v.active else ["start"]) %}
+            {% for op in (["shutdown", "reboot", "destroy"] if v.active else ["start"]) if can('vms.destroy' if op == 'destroy' else 'vms.control') %}
             <form method="post"
                   action="{{ url_for('vms.run_action', name=v.name, action=op) }}"
                   data-loading="{{ verbs[op] }} {{ v.name }}…"
@@ -49,6 +49,7 @@
                   data-confirm-title="Force off {{ v.name }}?"
                   data-confirm-label="Force off"
                   {% endif %}>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-{{ op }}">{{ labels[op] }}</button>
             </form>
             {% endfor %}

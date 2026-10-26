@@ -18,10 +18,10 @@
         <a class="brand" href="{{ url_for('home.index') }}">Hubl</a>
         <nav class="nav-links" aria-label="Main">
             <a href="{{ url_for('home.index') }}"{% if current == 'home' %} aria-current="page"{% endif %}>Home</a>
-            {% if 'containers' in active_modules %}
+            {% if 'containers' in active_modules and can('containers.view') %}
             <a href="{{ url_for('containers.list_all') }}"{% if current == 'containers' %} aria-current="page"{% endif %}>Containers</a>
             {% endif %}
-            {% if 'vms' in active_modules %}
+            {% if 'vms' in active_modules and can('vms.view') %}
             <a href="{{ url_for('vms.list_all') }}"{% if current == 'vms' %} aria-current="page"{% endif %}>VMs</a>
             {% endif %}
         </nav>
@@ -33,6 +33,7 @@
                 <span class="user-label">{{ current_user.username }}</span>
             </span>
             <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="logout-btn">Log out</button>
             </form>
         </div>

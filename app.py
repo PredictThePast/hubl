@@ -14,6 +14,8 @@ from flask import flash, render_template
 from flask_wtf.csrf import CSRFError
 from services.security import csrf, limiter
 
+from services.permissions import ALWAYS_ALLOWED, required_permission
+
 MODULE_BLUEPRINTS = {"containers", "vms"}
 PUBLIC_ENDPOINTS = {"static", "auth.login"}
 
@@ -70,6 +72,19 @@ def create_app():
         if bp in MODULE_BLUEPRINTS and not settings.is_module_active(bp):
             abort(404)
 
+    @app.before_request
+    def permission_guard():
+        endpoint = request.endpoint
+        if g.get("user") is None or endpoint is None:
+            return None  # not logged in (handled by auth_guard) or unknown URL (404)
+        if endpoint in ALWAYS_ALLOWED or request.blueprint == "setup":
+            return None
+
+        known, code = required_permission(endpoint, request.view_args)
+        if not known or (code is not None and not g.user.can(code)):
+            abort(403)
+        return None
+
     @app.context_processor
     def inject_globals():
         user = g.get("user")
@@ -82,6 +97,17 @@ def create_app():
     @app.errorhandler(CSRFError)
     def csrf_error(e):
         flash("The form expired or was invalid. Please try again.", "error")
+        app.logger.warning(
+            "CSRF failure: %s | %s %s | ip=%s | origin=%s | referer=%s | session_token=%s | ua=%s",
+            e.description,
+            request.method,
+            request.path,
+            request.remote_addr,
+            request.headers.get("Origin"),
+            request.referrer,
+            "csrf_token" in session,
+            request.user_agent.string,
+        )
         return redirect("/")
 
     @app.errorhandler(429)
@@ -92,6 +118,10 @@ def create_app():
                 "auth/login.html", next=request.form.get("next", "")
             ), 429
         return "Too many requests.", 429
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        return render_template("errors/403.html"), 403
 
     # Cache-busting for static files (review vs nginx cached assets)
     @app.url_defaults

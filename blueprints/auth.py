@@ -8,7 +8,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import db
 from database.models import User
-from services.security import limiter
+from services.security import limiter, csrf
 
 bp = Blueprint("auth", __name__)
 
@@ -36,10 +36,8 @@ def _failed_login(response):
 
 
 @bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("30 per 15 minutes", methods=["POST"],
-               deduct_when=_failed_login, scope="login-ip")
-@limiter.limit("5 per 15 minutes", key_func=_login_username, methods=["POST"],
-               deduct_when=_failed_login, scope="login-user")
+@limiter.limit("30 per 15 minutes", methods=["POST"],deduct_when=_failed_login, scope="login-ip")
+@limiter.limit("5 per 15 minutes", key_func=_login_username, methods=["POST"],deduct_when=_failed_login, scope="login-user")
 def login():
     if g.get("user") is not None:
         return redirect("/")
@@ -65,11 +63,13 @@ def login():
             return redirect(target or "/")
 
         flash("Invalid username or password.", "error")
+        return redirect(url_for("auth.login"))
 
     return render_template("auth/login.html", next=request.args.get("next", ""))
 
 
 @bp.route("/logout", methods=["POST"])
+#@csrf.exempt
 def logout():
     session.clear()
     return redirect(url_for("auth.login"))

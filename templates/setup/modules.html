@@ -4,6 +4,7 @@
 
 {% block content %}
 <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label class="check">
     <input type="checkbox" name="containers" {{ 'checked' if containers }}>
     <span>Containers
