@@ -3,7 +3,7 @@ import os
 import click
 from flask import Flask, abort, g, redirect, request, session, url_for
 
-from blueprints import auth, containers, home, setup, vms
+from blueprints import auth, containers, home, roles, setup, users, vms
 from config import Config
 from database import db, migrate
 import database.models  # noqa: F401
@@ -118,7 +118,6 @@ def create_app():
 
     @app.errorhandler(CSRFError)
     def csrf_error(e):
-        flash("The form expired or was invalid. Please try again.", "error")
         app.logger.warning(
             "CSRF failure: %s | %s %s | ip=%s | origin=%s | referer=%s | session_token=%s | ua=%s",
             e.description,
@@ -130,10 +129,11 @@ def create_app():
             "csrf_token" in session,
             request.user_agent.string,
         )
-        if request.endpoint == "auth.login":
+         if request.endpoint == "auth.login":
             flash("Your session expired. Please sign in again.", "error")
+            
             return redirect(url_for("auth.login", next=auth._safe_next(request.form.get("next"))))
-
+        flash("The form expired or was invalid. Please try again.", "error")
         return redirect("/")
        
     @app.errorhandler(429)
