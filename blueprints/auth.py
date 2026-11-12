@@ -31,8 +31,7 @@ def _login_username():
 
 
 def _failed_login(response):
-    # A failed login re-renders the form (200); a success redirects (302)
-    return response.status_code == 200
+    return g.get("login_failed", False)
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -54,15 +53,16 @@ def login():
             ok = False
 
         if ok:
-            session.clear()  # new session on login (prevents session fixation)
+            session.clear()
             session["user_id"] = user.id
             user.last_login_at = datetime.now(timezone.utc)
             db.session.commit()
             target = _safe_next(request.form.get("next") or request.args.get("next"))
             return redirect(target or "/")
 
+        g.login_failed = True
         flash("Invalid username or password.", "error")
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("auth.login", next=_safe_next(request.form.get("next"))))
 
     return render_template("auth/login.html", next=request.args.get("next", ""))
 

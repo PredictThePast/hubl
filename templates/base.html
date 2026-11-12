@@ -25,6 +25,9 @@
             {% if 'vms' in active_modules and can('vms.view') %}
             <a href="{{ url_for('vms.list_all') }}"{% if current == 'vms' %} aria-current="page"{% endif %}>VMs</a>
             {% endif %}
+            {% if can('users.manage') %}
+            <a href="{{ url_for('users.index') }}"{% if current in ('users', 'roles') %} aria-current="page"{% endif %}>Users</a>
+            {% endif %}
         </nav>
 
         {% if current_user %}

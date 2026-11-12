@@ -39,6 +39,8 @@ def create_app():
     csrf.init_app(app)
     limiter.init_app(app)
 
+    app.register_blueprint(users.bp)
+    app.register_blueprint(roles.bp)
     app.register_blueprint(setup.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(home.bp)
@@ -132,7 +134,6 @@ def create_app():
             flash("Your session expired. Please sign in again.", "error")
             return redirect(url_for("auth.login", next=auth._safe_next(request.form.get("next"))))
 
-        flash("The form expired or was invalid. Please try again.", "error")
         return redirect("/")
        
     @app.errorhandler(429)
