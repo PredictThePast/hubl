@@ -31,7 +31,6 @@
 }
 .muted { color: var(--muted); }
 
-.row-actions { display: flex; gap: 0.75rem; align-items: center; justify-content: flex-end; }
 .row-actions form { margin: 0; }
 
 .btn-link {
@@ -45,7 +44,7 @@
   cursor: pointer;
 }
 .btn-link:hover { text-decoration: underline; }
-.btn-link.danger { color: #c0392b; }
+
 @media (prefers-color-scheme: dark) { .btn-link.danger { color: #ff7b6b; } }
 
 .stack { display: grid; gap: 1rem; max-width: 420px; }
@@ -83,3 +82,53 @@
   font-size: 0.9rem;
 }
 .back-link:hover { color: var(--accent); }
+
+:root { --st-bad: #c0392b; }
+@media (prefers-color-scheme: dark) { :root { --st-bad: #ff7b7b; } }
+
+.col-actions { text-align: right; white-space: nowrap; }
+
+.actions { display: inline-flex; align-items: center; gap: 0.4rem; }
+.actions form { margin: 0; }
+
+.btn {
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn:hover { color: var(--btn, var(--accent)); border-color: var(--btn, var(--accent)); }
+.btn-stop { --btn: var(--st-bad); }
+
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+.settings-tabs { display: flex; gap: 0.6rem; margin: 0 0 1.5rem; }
+.settings-tabs a {
+  min-width: 9rem;
+  padding: 0.7rem 1.5rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+.settings-tabs a:hover { color: var(--accent); border-color: var(--accent); }
+.settings-tabs a[aria-current="page"] {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+@media (max-width: 480px) { .settings-tabs a { flex: 1; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .settings-tabs a { transition: none; } }

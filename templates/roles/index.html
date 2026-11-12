@@ -2,11 +2,11 @@
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}">
 {% endblock %}
-{% block title %}Roles - Hubl{% endblock %}
+{% block title %}Settings - Hubl{% endblock %}
 
 {% block content %}
-<a class="back-link" href="{{ url_for('users.index') }}">← Users</a>
-<h1>Roles</h1>
+<h1>Settings</h1>
+{% include "_settings_tabs.html" %}
 
 <section class="panel">
   <div class="table-wrap">
@@ -21,18 +21,20 @@
           <td>{{ r.description or '' }}</td>
           <td>{{ r.permissions|length }}</td>
           <td>{{ counts[r.id] }}</td>
-          <td class="row-actions">
-            <a class="btn-link" href="{{ url_for('roles.edit', role_id=r.id) }}">
-              {{ 'View' if r.name == 'admin' else 'Edit' }}
-            </a>
-            {% if not r.is_system and r.name != 'admin' %}
-            <form method="post" action="{{ url_for('roles.delete', role_id=r.id) }}"
-                  data-confirm="Delete role {{ r.name }}?"
-                  data-confirm-title="Delete role" data-confirm-label="Delete">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn-link danger">Delete</button>
-            </form>
-            {% endif %}
+          <td class="col-actions">
+            <div class="actions">
+              <a class="btn" href="{{ url_for('roles.edit', role_id=r.id) }}">
+                {{ 'View' if r.name == 'admin' else 'Edit' }}
+              </a>
+              {% if not r.is_system and r.name != 'admin' %}
+              <form method="post" action="{{ url_for('roles.delete', role_id=r.id) }}"
+                    data-confirm="Delete role {{ r.name }}?"
+                    data-confirm-title="Delete role" data-confirm-label="Delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-stop">Delete</button>
+              </form>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% endfor %}

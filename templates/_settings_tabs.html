@@ -1,0 +1,4 @@
+<nav class="settings-tabs" aria-label="Settings">
+  <a href="{{ url_for('users.index') }}"{% if request.blueprint == 'users' %} aria-current="page"{% endif %}>Users</a>
+  <a href="{{ url_for('roles.index') }}"{% if request.blueprint == 'roles' %} aria-current="page"{% endif %}>Roles</a>
+</nav>

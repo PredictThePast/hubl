@@ -2,11 +2,11 @@
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}">
 {% endblock %}
-{% block title %}Users - Hubl{% endblock %}
+{% block title %}Settings - Hubl{% endblock %}
 
 {% block content %}
-<h1>Users</h1>
-<p><a class="btn-link" href="{{ url_for('roles.index') }}">Manage roles →</a></p>
+<h1>Settings</h1>
+{% include "_settings_tabs.html" %}
 
 <section class="panel">
   <h2>Accounts</h2>
@@ -27,16 +27,18 @@
           </td>
           <td>{{ 'Active' if u.is_active else 'Disabled' }}</td>
           <td>{{ u.last_login_at.strftime('%Y-%m-%d %H:%M') if u.last_login_at else 'never' }}</td>
-          <td class="row-actions">
-            <a class="btn-link" href="{{ url_for('users.edit', user_id=u.id) }}">Edit</a>
-            {% if u.id != current_user.id %}
-            <form method="post" action="{{ url_for('users.delete', user_id=u.id) }}"
-                  data-confirm="Delete {{ u.username }}? This cannot be undone."
-                  data-confirm-title="Delete user" data-confirm-label="Delete">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn-link danger">Delete</button>
-            </form>
-            {% endif %}
+                    <td class="col-actions">
+            <div class="actions">
+              <a class="btn" href="{{ url_for('users.edit', user_id=u.id) }}">Edit</a>
+              {% if u.id != current_user.id %}
+              <form method="post" action="{{ url_for('users.delete', user_id=u.id) }}"
+                    data-confirm="Delete {{ u.username }}? This cannot be undone."
+                    data-confirm-title="Delete user" data-confirm-label="Delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-stop">Delete</button>
+              </form>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% endfor %}
