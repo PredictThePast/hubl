@@ -27,6 +27,10 @@ def _load_secret_key():#creates secret key if not exists in .env
             pass
     return path.read_text().strip()
 
+def _cookie_secure_mode():
+    value = os.environ.get("COOKIE_SECURE", "auto").strip().lower()
+    return value if value in ("auto", "true", "false") else "auto"
+
 class Config:
     SECRET_KEY = _load_secret_key()
 
@@ -39,7 +43,9 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     # Only enable when served over HTTPS, otherwise the browser drops the cookie
-    SESSION_COOKIE_SECURE = _bool("COOKIE_SECURE", "false")
+    COOKIE_SECURE = _cookie_secure_mode()          # auto | true | false
+    TRUSTED_PROXY_HOPS = max(0, int(os.environ.get("TRUSTED_PROXY_HOPS", 0)))
+
     PERMANENT_SESSION_LIFETIME = timedelta(hours=int(os.environ.get("SESSION_HOURS", 8)))
 
     MIN_PASSWORD_LENGTH = int(os.environ.get("MIN_PASSWORD_LENGTH", 10))

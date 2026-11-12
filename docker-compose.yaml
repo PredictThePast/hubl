@@ -5,12 +5,22 @@ services:
     container_name: hubl
     restart: unless-stopped
     env_file: .env
-    ports:
-      - "${HUBL_PORT:-5000}:5000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /var/run/libvirt/libvirt-sock:/var/run/libvirt/libvirt-sock
       - ./data:/app/data
+    ports:
+      - "${HUBL_BIND:-127.0.0.1}:${HUBL_PORT:-5000}:5000"
     group_add:
-      - "${DOCKER_GID}"
-      - "${LIBVIRT_GID}"
+      - "${DOCKER_GID:?Set DOCKER_GID in .env (getent group docker | cut -d: -f3)}"
+      - "${LIBVIRT_GID:?Set LIBVIRT_GID in .env}"
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?Set PROXY_NETWORK in .env (the Docker network used by your reverse proxy)}

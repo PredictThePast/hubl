@@ -56,7 +56,6 @@ def login():
         if ok:
             session.clear()  # new session on login (prevents session fixation)
             session["user_id"] = user.id
-            session.permanent = True
             user.last_login_at = datetime.now(timezone.utc)
             db.session.commit()
             target = _safe_next(request.form.get("next") or request.args.get("next"))
