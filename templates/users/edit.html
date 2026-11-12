@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}">
+{% endblock %}
+{% block title %}Edit {{ user.username }} - Hubl{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('users.index') }}">← Users</a>
+<h1>Edit {{ user.username }}</h1>
+
+<section class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label class="check">
+      <input type="checkbox" name="is_active" {{ 'checked' if is_active }} {{ 'disabled' if is_self }}>
+      <span>Account active
+        {% if is_self %}<small>You cannot disable your own account.</small>{% endif %}
+      </span>
+    </label>
+    {% if is_self %}<input type="hidden" name="is_active" value="on">{% endif %}
+
+    <label>New password
+      <small>Leave empty to keep the current one.</small>
+      <input name="password" type="password" autocomplete="new-password">
+    </label>
+
+    <fieldset>
+      <legend>Roles</legend>
+      {% for r in roles %}
+      <label class="check">
+        <input type="checkbox" name="roles" value="{{ r.id }}" {{ 'checked' if r.id in selected_ids }}>
+        <span>{{ r.name }} <small>{{ r.description }}</small></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit" class="btn-primary">Save</button>
+  </form>
+</section>
+{% endblock %}

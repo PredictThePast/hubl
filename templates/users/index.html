@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}">
+{% endblock %}
+{% block title %}Users - Hubl{% endblock %}
+
+{% block content %}
+<h1>Users</h1>
+<p><a class="btn-link" href="{{ url_for('roles.index') }}">Manage roles →</a></p>
+
+<section class="panel">
+  <h2>Accounts</h2>
+  <div class="table-wrap">
+    <table class="users-table">
+      <thead>
+        <tr><th>User</th><th>Roles</th><th>Status</th><th>Last login</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            {{ u.username }}
+            {% if u.id == current_user.id %}<span class="chip">you</span>{% endif %}
+          </td>
+          <td>
+            {% for r in u.roles %}<span class="chip">{{ r.name }}</span>{% else %}<span class="muted">none</span>{% endfor %}
+          </td>
+          <td>{{ 'Active' if u.is_active else 'Disabled' }}</td>
+          <td>{{ u.last_login_at.strftime('%Y-%m-%d %H:%M') if u.last_login_at else 'never' }}</td>
+          <td class="row-actions">
+            <a class="btn-link" href="{{ url_for('users.edit', user_id=u.id) }}">Edit</a>
+            {% if u.id != current_user.id %}
+            <form method="post" action="{{ url_for('users.delete', user_id=u.id) }}"
+                  data-confirm="Delete {{ u.username }}? This cannot be undone."
+                  data-confirm-title="Delete user" data-confirm-label="Delete">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-link danger">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>New user</h2>
+  <form method="post" action="{{ url_for('users.create') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" type="text" maxlength="64" autocomplete="off" required>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="new-password" required>
+    </label>
+    <fieldset>
+      <legend>Roles</legend>
+      {% for r in roles %}
+      <label class="check">
+        <input type="checkbox" name="roles" value="{{ r.id }}">
+        <span>{{ r.name }} <small>{{ r.description }}</small></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit" class="btn-primary">Create user</button>
+  </form>
+</section>
+{% endblock %}

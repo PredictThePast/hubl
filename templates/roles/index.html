@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}">
+{% endblock %}
+{% block title %}Roles - Hubl{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('users.index') }}">← Users</a>
+<h1>Roles</h1>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table class="users-table">
+      <thead>
+        <tr><th>Role</th><th>Description</th><th>Permissions</th><th>Users</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in roles %}
+        <tr>
+          <td>{{ r.name }}{% if r.is_system %} <span class="chip">built-in</span>{% endif %}</td>
+          <td>{{ r.description or '' }}</td>
+          <td>{{ r.permissions|length }}</td>
+          <td>{{ counts[r.id] }}</td>
+          <td class="row-actions">
+            <a class="btn-link" href="{{ url_for('roles.edit', role_id=r.id) }}">
+              {{ 'View' if r.name == 'admin' else 'Edit' }}
+            </a>
+            {% if not r.is_system and r.name != 'admin' %}
+            <form method="post" action="{{ url_for('roles.delete', role_id=r.id) }}"
+                  data-confirm="Delete role {{ r.name }}?"
+                  data-confirm-title="Delete role" data-confirm-label="Delete">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-link danger">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>New role</h2>
+  <form method="post" action="{{ url_for('roles.create') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name
+      <small>Lowercase letters, digits, '-' or '_'.</small>
+      <input name="name" type="text" maxlength="32" autocomplete="off" required>
+    </label>
+    <label>Description
+      <input name="description" type="text" maxlength="200" autocomplete="off">
+    </label>
+    <button type="submit" class="btn-primary">Create role</button>
+  </form>
+</section>
+{% endblock %}

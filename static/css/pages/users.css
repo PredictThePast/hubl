@@ -1,0 +1,85 @@
+.panel {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.table-wrap { overflow-x: auto; }
+
+.users-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.users-table th {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.users-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.users-table tr:last-child td { border-bottom: 0; }
+
+.chip {
+  display: inline-block;
+  margin-right: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.78rem;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--ink);
+}
+.muted { color: var(--muted); }
+
+.row-actions { display: flex; gap: 0.75rem; align-items: center; justify-content: flex-end; }
+.row-actions form { margin: 0; }
+
+.btn-link {
+  padding: 0;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-link:hover { text-decoration: underline; }
+.btn-link.danger { color: #c0392b; }
+@media (prefers-color-scheme: dark) { .btn-link.danger { color: #ff7b6b; } }
+
+.stack { display: grid; gap: 1rem; max-width: 420px; }
+.stack label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; }
+.stack label small { font-weight: 400; color: var(--muted); }
+.stack input[type="text"], .stack input[type="password"], .stack input:not([type]) {
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.stack fieldset { margin: 0; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
+.stack legend { padding: 0 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.stack .check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; margin-bottom: 0.4rem; }
+
+.btn-primary {
+  justify-self: start;
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 650;
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.back-link:hover { color: var(--accent); }

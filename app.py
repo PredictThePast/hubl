@@ -129,7 +129,7 @@ def create_app():
             "csrf_token" in session,
             request.user_agent.string,
         )
-         if request.endpoint == "auth.login":
+        if request.endpoint == "auth.login":
             flash("Your session expired. Please sign in again.", "error")
             
             return redirect(url_for("auth.login", next=auth._safe_next(request.form.get("next"))))

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/users.css') }}">
+{% endblock %}
+{% block title %}Role {{ role.name }} - Hubl{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('roles.index') }}">← Roles</a>
+<h1>{{ role.name }}</h1>
+
+<section class="panel">
+  {% if locked %}
+  <p class="muted">The admin role always has every permission and cannot be changed.</p>
+  {% endif %}
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Description
+      <input name="description" type="text" maxlength="200" value="{{ role.description or '' }}" {{ 'disabled' if locked }}>
+    </label>
+
+    <fieldset>
+      <legend>Permissions</legend>
+      {% for p in permissions %}
+      <label class="check">
+        <input type="checkbox" name="permissions" value="{{ p.id }}"
+               {{ 'checked' if p.id in selected_ids }} {{ 'disabled' if locked }}>
+        <span>{{ p.code }} <small>{{ p.description }}</small></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    {% if not locked %}<button type="submit" class="btn-primary">Save</button>{% endif %}
+  </form>
+</section>
+{% endblock %}
