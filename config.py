@@ -56,6 +56,11 @@ class Config:
     LIBVIRT_URI = os.environ.get("LIBVIRT_URI", "").strip()
     BOOKMARKS_FILE = os.environ.get("BOOKMARKS_FILE", "data/bookmarks.json")
 
+    TLS_ENABLED = _bool("TLS_ENABLED")
+    TLS_CERT = Path(os.environ.get("TLS_CERT", DATA_DIR / "certs" / "hubl.crt"))
+    TLS_KEY = Path(os.environ.get("TLS_KEY", DATA_DIR / "certs" / "hubl.key"))
+    TLS_HOSTS = [h.strip() for h in os.environ.get("TLS_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+
     #REVIEW - PORT NR
     PORT = int(os.environ.get("PORT", 5000))
     DEBUG = _bool("FLASK_DEBUG", "false")

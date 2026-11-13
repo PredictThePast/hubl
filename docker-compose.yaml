@@ -10,7 +10,9 @@ services:
       - /var/run/libvirt/libvirt-sock:/var/run/libvirt/libvirt-sock
       - ./data:/app/data
     ports:
-      - "${HUBL_BIND:-127.0.0.1}:${HUBL_PORT:-5000}:5000"
+      - "${HUBL_HTTPS_PORT:-5443}:5443"
+      # Optional plain HTTP (unencrypted). Uncomment to enable:
+      # - "${HUBL_HTTP_PORT:-5000}:5000"
     group_add:
       - "${DOCKER_GID:?Set DOCKER_GID in .env (getent group docker | cut -d: -f3)}"
       - "${LIBVIRT_GID:?Set LIBVIRT_GID in .env}"
