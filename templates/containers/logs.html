@@ -20,7 +20,14 @@
       <button type="button" class="tool" id="log-wrap" aria-pressed="true">Wrap</button>
       <button type="button" class="tool" id="log-copy">Copy</button>
       <button type="button" class="tool" id="log-bottom">↓ Bottom</button>
+      
       <a class="tool" href="{{ url_for('containers.logs', name=name) }}">Refresh</a>
+
+      <label class="log-search">
+        <input type="search" id="log-search" class="tool" placeholder="Search logs…" aria-label="Search logs" autocomplete="off">
+        <span id="log-count" aria-live="polite"></span>
+      </label>
+      <button type="button" class="tool" id="log-filter" aria-pressed="false">Only matches</button>
     </div>
   </div>
 </div>

@@ -103,3 +103,43 @@
 @media (max-width: 600px) {
   .log-view { font-size: 0.75rem; }
 }
+
+
+.logs-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tool { box-sizing: border-box; height: 2.25rem; }
+button.tool, a.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fixed widths so labels changing never move the neighbours */
+#log-wrap   { min-width: 4.6rem; }
+#log-copy   { min-width: 5.5rem; }
+#log-bottom { min-width: 6.2rem; }
+#log-filter { min-width: 7.6rem; }
+
+.log-search { position: relative; display: flex; align-items: center; }
+.log-search input.tool {
+  width: 15rem;
+  max-width: 100%;
+  padding-right: 5.8rem;      /* room for the counter */
+  background: transparent;
+}
+.log-search input.tool::-webkit-search-cancel-button { display: none; }
+.log-search input.tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+#log-count {
+  position: absolute;
+  right: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
