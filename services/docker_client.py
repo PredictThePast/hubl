@@ -28,17 +28,23 @@ def get_logs(name, lines=200):
     return ANSI.sub("", raw)
 
 
+def _image_name(c):
+    ref = c.attrs.get("Config", {}).get("Image") or ""
+    if ref.startswith("sha256:") or not ref:
+        ref = (c.attrs.get("Image") or "").removeprefix("sha256:")[:12]
+    return ref
+
+
 def list_all():
     return [
         {
             "id": c.short_id,
             "name": c.name,
             "status": c.status,
-            "image": c.image.tags[0] if c.image.tags else c.image.short_id,
+            "image": _image_name(c),
         }
         for c in _client().containers.list(all=True)
     ]
-
 
 def run_action(name, action):
     container = _client().containers.get(name)

@@ -110,10 +110,7 @@ def create_app():
             "active_modules": settings.active_modules(),
             "current_user": user,
             "can": lambda code: bool(user and user.can(code)),
-            "insecure_http": (
-                not request.is_secure
-                and (urlsplit("//" + request.host).hostname or "") not in ("localhost", "127.0.0.1", "::1")
-            ),
+
         }
 
     @app.errorhandler(CSRFError)
@@ -183,6 +180,3 @@ def create_app():
 
 
 app = create_app()
-
-# if __name__ == "__main__":
-#     app.run(host="0.0.0.0", port=Config.PORT, debug=Config.DEBUG)

@@ -60,8 +60,13 @@ if (view) {
   const count = document.getElementById("log-count");
   const lines = view.textContent.replace(/\n$/, "").split("\n");
 
+  filterBtn.disabled = true;
+
   const render = () => {
     const q = search.value.trim().toLowerCase();
+    filterBtn.disabled = !q;
+    if (!q) filterBtn.setAttribute("aria-pressed", "false");
+
     const only = filterBtn.getAttribute("aria-pressed") === "true";
     const frag = document.createDocumentFragment();
     let hits = 0;
