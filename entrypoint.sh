@@ -14,5 +14,3 @@ exec gunicorn -b 0.0.0.0:5443 \
   --certfile "${TLS_CERT:-/app/data/certs/hubl.crt}" \
   --keyfile "${TLS_KEY:-/app/data/certs/hubl.key}" \
   --access-logfile - --error-logfile - app:app
-
-exec gunicorn -b 0.0.0.0:5000 --access-logfile - --error-logfile - app:app

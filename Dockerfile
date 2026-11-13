@@ -23,6 +23,6 @@ USER appuser
 EXPOSE 5443 5000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD python -c "import ssl,urllib.request as u; u.urlopen('https://127.0.0.1:5443/login', timeout=3, context=ssl._create_unverified_context())" || exit 1
-  
+CMD python -c "import ssl,urllib.request as u; u.urlopen('https://127.0.0.1:5443/login', timeout=3, context=ssl._create_unverified_context())" || exit 1
+
 CMD ["sh", "./entrypoint.sh"]
