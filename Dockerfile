@@ -20,7 +20,7 @@ RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
 COPY --chown=appuser:appuser . .
 USER appuser
 
-EXPOSE 5443 5000
+EXPOSE 5443
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
 CMD python -c "import ssl,urllib.request as u; u.urlopen('https://127.0.0.1:5443/login', timeout=3, context=ssl._create_unverified_context())" || exit 1

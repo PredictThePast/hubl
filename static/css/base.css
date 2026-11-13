@@ -127,11 +127,3 @@ code {
   main { padding: 1.5rem 1rem 3rem; }
 }
 
-
-.insecure-banner {
-  padding: 0.5rem 1rem;
-  text-align: center;
-  font-size: 0.9rem;
-  background: #7a4b00;
-  color: #fff;
-}

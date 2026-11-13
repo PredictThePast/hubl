@@ -55,7 +55,7 @@ if (view) {
     setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
   });
 
-    const search = document.getElementById("log-search");
+  const search = document.getElementById("log-search");
   const filterBtn = document.getElementById("log-filter");
   const count = document.getElementById("log-count");
   const lines = view.textContent.replace(/\n$/, "").split("\n");

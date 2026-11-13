@@ -44,12 +44,6 @@
         {% endif %}
     </header>
 
-    {% if insecure_http %}
-        <div class="insecure-banner" role="alert">
-            You are using Hubl over plain HTTP. Passwords and sessions are not encrypted. Use HTTPS or a trusted private network.
-        </div>
-    {% endif %}
-
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
     <div class="toasts" aria-label="Notifications">

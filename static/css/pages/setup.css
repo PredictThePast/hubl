@@ -116,15 +116,3 @@ code { padding: 0.1em 0.4em; border-radius: 6px; background: var(--tile); font-s
 .summary dt { color: var(--muted); }
 .summary dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 
-.insecure-banner {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 0.5rem 1rem;
-  text-align: center;
-  font-size: 0.9rem;
-  background: #7a4b00;
-  color: #fff;
-}

@@ -11,11 +11,6 @@
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
 </head>
 <body>
-  {% if insecure_http %}
-  <div class="insecure-banner" role="alert">
-    You are using Hubl over plain HTTP. Passwords and sessions are not encrypted. Use HTTPS or a trusted private network.
-  </div>
-  {% endif %}
   <main class="card">
     {% block back %}{% endblock %}
 
