@@ -9,7 +9,7 @@ from config import Config
 from database import db, migrate
 import database.models  # noqa: F401
 from database.models import User
-from services import setup_token
+from services import settings, setup_token
 
 from flask import flash, render_template
 from flask_wtf.csrf import CSRFError

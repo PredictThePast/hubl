@@ -4,6 +4,7 @@ ALWAYS_ALLOWED = {"static", "auth.login", "auth.logout"}
 # endpoint -> required permission code (None = any logged-in user)
 ENDPOINT_PERMISSIONS = {
     "home.index": None,
+    "settings.index": None,
     "containers.list_all": "containers.view",
     "containers.logs": "containers.logs",
     "vms.list_all": "vms.view",

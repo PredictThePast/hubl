@@ -1,5 +1,9 @@
 <nav class="settings-tabs" aria-label="Settings">
-  <a href="{{ url_for('settings.users_index') }}"{% if request.blueprint == 'users' %} aria-current="page"{% endif %}>Users</a>
-  <a href="{{ url_for('settings.roles_index') }}"{% if request.blueprint == 'roles' %} aria-current="page"{% endif %}>Roles</a>
-  <a href="{{ url_for('settings.audit_index') }}"{% if request.blueprint == 'audit' %} aria-current="page"{% endif %}>Audit Logs</a>
+  {% if can('users.manage') %}
+  <a href="{{ url_for('settings.users_index') }}"{% if request.endpoint.startswith('settings.users') %} aria-current="page"{% endif %}>Users</a>
+  <a href="{{ url_for('settings.roles_index') }}"{% if request.endpoint.startswith('settings.roles') %} aria-current="page"{% endif %}>Roles</a>
+  {% endif %}
+  {% if can('audit.view') %}
+  <a href="{{ url_for('settings.audit_index') }}"{% if request.endpoint == 'settings.audit_index' %} aria-current="page"{% endif %}>Audit Logs</a>
+  {% endif %}
 </nav>

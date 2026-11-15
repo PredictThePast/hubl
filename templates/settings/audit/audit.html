@@ -5,18 +5,25 @@
 {% block title %}Audit log - Hubl{% endblock %}
 
 {% block content %}
+{% include "_settings_tabs.html" %}
+
 <div class="audit-top">
   <div class="audit-head">
     <h1>Audit log</h1>
-    <span class="audit-sub">{{ events|length }} events</span>
+    <span class="audit-sub">{{ pagination.total }} event{{ '' if pagination.total == 1 else 's' }}</span>
   </div>
   <form class="audit-filters" method="get">
-    <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search user, action, target…">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search user, action, target, IP…">
     <select name="action">
       <option value="">All actions</option>
       {% for a in actions %}
-      <option value="{{ a }}" {{ 'selected' if request.args.get('action') == a }}>{{ a }}</option>
+      <option value="{{ a }}" {{ 'selected' if action == a }}>{{ a }}</option>
       {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">Any status</option>
+      <option value="ok" {{ 'selected' if status == 'ok' }}>Succeeded</option>
+      <option value="failed" {{ 'selected' if status == 'failed' }}>Failed</option>
     </select>
     <button class="tool" type="submit">Filter</button>
   </form>
@@ -33,12 +40,27 @@
       {{ e.created_at.strftime('%d %b %H:%M:%S') }}
     </time>
     <span class="audit-user">{{ e.username }}</span>
-    <span><span class="badge badge-{{ e.level or 'info' }}">{{ e.action }}</span></span>
-    <span class="audit-target">{{ e.target or '-' }}</span>
+    <span>
+      <span class="badge badge-{{ 'info' if e.success else 'error' }}"
+            {% if e.detail %}title="{{ e.detail }}"{% endif %}>{{ e.action }}{{ '' if e.success else ' (failed)' }}</span>
+    </span>
+    <span class="audit-target">{{ e.target_type }}: {{ e.target_name or '-' }}</span>
     <span class="audit-ip">{{ e.ip or '-' }}</span>
   </div>
   {% endfor %}
 </div>
+
+{% if pagination.pages > 1 %}
+<nav class="audit-pager" aria-label="Pagination">
+  {% if pagination.has_prev %}
+  <a href="{{ url_for('settings.audit_index', page=pagination.prev_num, q=q, action=action, status=status) }}">&laquo; Prev</a>
+  {% endif %}
+  <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}
+  <a href="{{ url_for('settings.audit_index', page=pagination.next_num, q=q, action=action, status=status) }}">Next &raquo;</a>
+  {% endif %}
+</nav>
+{% endif %}
 {% else %}
 <p class="audit-empty">No events found.</p>
 {% endif %}

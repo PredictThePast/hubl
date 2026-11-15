@@ -96,6 +96,5 @@ class AuditLog(db.Model):
     action = db.Column(db.String(32), nullable=False)     # container.start, vm.destroy, ...
     target_type = db.Column(db.String(16), nullable=False)
     target_name = db.Column(db.String(128), nullable=False)
-    success = db.Column(db.Boolean, nullable=False)
-    detail = db.Column(db.String(300), nullable=False, default="")
+    meta = db.Column(db.JSON, nullable=False, default=dict)
     ip = db.Column(db.String(45), nullable=False, default="")

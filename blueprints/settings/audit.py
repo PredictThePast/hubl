@@ -1,5 +1,5 @@
 from flask import render_template, request
-from sqlalchemy import or_
+from sqlalchemy import String, cast, or_
 
 from database import db
 from database.models import AuditLog
@@ -18,12 +18,12 @@ def audit_index():
     query = AuditLog.query
     if q:
         query = query.filter(or_(
-            AuditLog.username.icontains(q, autoescape=True),
-            AuditLog.action.icontains(q, autoescape=True),
-            AuditLog.target_name.icontains(q, autoescape=True),
-            AuditLog.detail.icontains(q, autoescape=True),
-            AuditLog.ip.icontains(q, autoescape=True),
-        ))
+        AuditLog.username.icontains(q, autoescape=True),
+        AuditLog.action.icontains(q, autoescape=True),
+        AuditLog.target_name.icontains(q, autoescape=True),
+        AuditLog.ip.icontains(q, autoescape=True),
+        cast(AuditLog.meta, String).icontains(q, autoescape=True),
+    ))
     if action:
         query = query.filter(AuditLog.action == action)
     if status in ("ok", "failed"):

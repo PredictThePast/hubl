@@ -12,6 +12,7 @@ PERMISSIONS = {
     "bookmarks.edit": "Add, edit and remove bookmarks",
     "users.manage": "Manage users and roles",
     "settings.manage": "Change Hubl settings",
+    "audit.view": "View the audit log",
 }
 
 VIEW_ONLY = [c for c in PERMISSIONS if c.endswith(".view")] + ["containers.logs"]
@@ -24,7 +25,6 @@ DEFAULT_ROLES = {
     ),
     "viewer": ("Read-only access", VIEW_ONLY),
 }
-
 
 def seed():
     perms = {p.code: p for p in Permission.query.all()}

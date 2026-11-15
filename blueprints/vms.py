@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
-from services import kvm_client
+from services import audit, kvm_client
 
 bp = Blueprint("vms", __name__, url_prefix="/vms")
 
@@ -26,10 +26,15 @@ def run_action(name, action):
         flash(f"Unknown action '{action}'.", "error")
         return redirect(url_for("vms.list_all"))
 
+    error = None
     try:
         kvm_client.run_action(name, action)
     except Exception as e:
-        flash(f"Could not {action} '{name}': {e}", "error")
+        error = f"Could not {action} '{name}': {e}"
+
+    audit.record(f"vm.{action}", "vm", name, {"forced": action == "destroy"})
+    if error:
+        flash(error, "error")
     else:
         flash(f"VM '{name}' {ACTIONS[action]}.", "success")
 

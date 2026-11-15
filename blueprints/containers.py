@@ -2,7 +2,7 @@ from docker.errors import APIError, NotFound
 from services import settings
 from flask import Blueprint, flash, redirect, render_template, url_for
 
-from services import docker_client
+from services import audit, docker_client
 
 bp = Blueprint("containers", __name__, url_prefix="/containers")
 
@@ -61,6 +61,7 @@ def run_action(name, action):
         return redirect(url_for("containers.list_all"))
 
     if name == SELF_NAME and action in ("stop", "restart"):
+        audit.record(f"container.{action}", "container", name, False, "Blocked: Hubl cannot control itself.")
         flash("Hubl cannot stop or restart itself from its own interface.", "error")
         return redirect(url_for("containers.list_all"))
 
@@ -74,7 +75,7 @@ def run_action(name, action):
     except Exception as e:
         error = f"Could not {action} '{name}': {e}"
 
-    audit.record(f"container.{action}", "container", name, error is None, error or "")
+    audit.record(f"container.{action}", "container", name)
     if error:
         flash(error, "error")
     else:
