@@ -5,6 +5,8 @@ from config import Config
 from database import db
 from database.models import Role, User
 
+from . import bp
+
 bp = Blueprint("users", __name__, url_prefix="/users")
 
 
@@ -37,13 +39,13 @@ def _all_roles():
 
 
 @bp.route("/")
-def index():
+def users_index():
     users = User.query.order_by(User.username).all()
-    return render_template("users/index.html", users=users, roles=_all_roles())
+    return render_template("settings/users/index.html", users=users, roles=_all_roles())
 
 
 @bp.route("/create", methods=["POST"])
-def create():
+def users_create():
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
     selected = _selected_roles()
@@ -58,7 +60,7 @@ def create():
 
     if error:
         flash(error, "error")
-        return redirect(url_for("users.index"))
+        return redirect(url_for("settings.users_index"))
 
     user = User(username=username)
     user.set_password(password)
@@ -71,11 +73,11 @@ def create():
         flash("Could not create the user.", "error")
     else:
         flash(f"User '{username}' created.", "success")
-    return redirect(url_for("users.index"))
+    return redirect(url_for("settings.users_index"))
 
 
 @bp.route("/<int:user_id>", methods=["GET", "POST"])
-def edit(user_id):
+def users_edit(user_id):
     user = db.get_or_404(User, user_id)
     is_self = user.id == g.user.id
 
@@ -98,7 +100,7 @@ def edit(user_id):
         if error:
             flash(error, "error")
             return render_template(
-                "users/edit.html", user=user, roles=_all_roles(), is_self=is_self,
+                "settings/users/edit.html", user=user, roles=_all_roles(), is_self=is_self,
                 selected_ids={r.id for r in selected}, is_active=is_active,
             )
 
@@ -108,16 +110,16 @@ def edit(user_id):
             user.set_password(new_password)
         db.session.commit()
         flash(f"User '{user.username}' updated.", "success")
-        return redirect(url_for("users.index"))
+        return redirect(url_for("settings.users_index"))
 
     return render_template(
-        "users/edit.html", user=user, roles=_all_roles(), is_self=is_self,
+        "settings/users/edit.html", user=user, roles=_all_roles(), is_self=is_self,
         selected_ids={r.id for r in user.roles}, is_active=user.is_active,
     )
 
 
 @bp.route("/<int:user_id>/delete", methods=["POST"])
-def delete(user_id):
+def users_delete(user_id):
     user = db.get_or_404(User, user_id)
 
     if user.id == g.user.id:
@@ -128,4 +130,4 @@ def delete(user_id):
         db.session.delete(user)
         db.session.commit()
         flash(f"User '{user.username}' deleted.", "success")
-    return redirect(url_for("users.index"))
+    return redirect(url_for("settings.users_index"))

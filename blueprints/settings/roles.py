@@ -1,5 +1,7 @@
 import re
 
+from . import bp
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from database import db
@@ -15,14 +17,14 @@ def _user_count(role):
 
 
 @bp.route("/")
-def index():
+def roles_index():
     roles = Role.query.order_by(Role.name).all()
     counts = {r.id: _user_count(r) for r in roles}
-    return render_template("roles/index.html", roles=roles, counts=counts)
+    return render_template("settings/roles/index.html", roles=roles, counts=counts)
 
 
 @bp.route("/create", methods=["POST"])
-def create():
+def roles_create():
     name = request.form.get("name", "").strip().lower()
     description = request.form.get("description", "").strip()[:200]
 
@@ -40,7 +42,7 @@ def create():
 
 
 @bp.route("/<int:role_id>", methods=["GET", "POST"])
-def edit(role_id):
+def roles_edit(role_id):
     role = db.get_or_404(Role, role_id)
     locked = role.name == "admin"
 
@@ -60,13 +62,13 @@ def edit(role_id):
 
     permissions = Permission.query.order_by(Permission.code).all()
     return render_template(
-        "roles/edit.html", role=role, permissions=permissions,
+        "settings/roles/edit.html", role=role, permissions=permissions,
         selected_ids={p.id for p in role.permissions}, locked=locked,
     )
 
 
 @bp.route("/<int:role_id>/delete", methods=["POST"])
-def delete(role_id):
+def roles_delete(role_id):
     role = db.get_or_404(Role, role_id)
 
     if role.is_system or role.name == "admin":
