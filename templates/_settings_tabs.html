@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/settings.css') }}">
 <nav class="settings-tabs" aria-label="Settings">
   {% if can('users.manage') %}
   <a href="{{ url_for('settings.users_index') }}"{% if request.endpoint.startswith('settings.users') %} aria-current="page"{% endif %}>Users</a>
