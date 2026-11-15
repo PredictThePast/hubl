@@ -64,14 +64,19 @@ def run_action(name, action):
         flash("Hubl cannot stop or restart itself from its own interface.", "error")
         return redirect(url_for("containers.list_all"))
 
+    error = None
     try:
         docker_client.run_action(name, action)
     except NotFound:
-        flash(f"Container '{name}' was not found.", "error")
+        error = f"Container '{name}' was not found."
     except APIError as e:
-        flash(f"Docker could not {action} '{name}': {e.explanation or e}", "error")
+        error = f"Docker could not {action} '{name}': {e.explanation or e}"
     except Exception as e:
-        flash(f"Could not {action} '{name}': {e}", "error")
+        error = f"Could not {action} '{name}': {e}"
+
+    audit.record(f"container.{action}", "container", name, error is None, error or "")
+    if error:
+        flash(error, "error")
     else:
         flash(f"Container '{name}' {PAST_TENSE[action]} successfully.", "success")
 

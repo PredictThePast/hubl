@@ -85,3 +85,17 @@ class Setting(db.Model):
 
     key = db.Column(db.String(64), primary_key=True)
     value = db.Column(db.Text, nullable=False, default="")
+
+class AuditLog(db.Model):
+    __tablename__ = "audit_log"
+
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=_now, index=True)
+    user_id = db.Column(db.ForeignKey("users.id", ondelete="SET NULL"))
+    username = db.Column(db.String(64), nullable=False)   # snapshot: survives user deletion
+    action = db.Column(db.String(32), nullable=False)     # container.start, vm.destroy, ...
+    target_type = db.Column(db.String(16), nullable=False)
+    target_name = db.Column(db.String(128), nullable=False)
+    success = db.Column(db.Boolean, nullable=False)
+    detail = db.Column(db.String(300), nullable=False, default="")
+    ip = db.Column(db.String(45), nullable=False, default="")
