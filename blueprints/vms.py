@@ -26,16 +26,12 @@ def run_action(name, action):
         flash(f"Unknown action '{action}'.", "error")
         return redirect(url_for("vms.list_all"))
 
-    error = None
     try:
         kvm_client.run_action(name, action)
     except Exception as e:
-        error = f"Could not {action} '{name}': {e}"
-
-    audit.record(f"vm.{action}", "vm", name, {"forced": action == "destroy"})
-    if error:
-        flash(error, "error")
+        flash(f"Could not {action} '{name}': {e}", "error")
     else:
+        audit.record(f"vm.{action}", "vm", name, {"forced": action == "destroy"})
         flash(f"VM '{name}' {ACTIONS[action]}.", "success")
 
     return redirect(url_for("vms.list_all"))

@@ -7,61 +7,34 @@
 {% block content %}
 {% include "_settings_tabs.html" %}
 
-<div class="audit-top">
-  <div class="audit-head">
-    <h1>Audit log</h1>
-    <span class="audit-sub">{{ pagination.total }} event{{ '' if pagination.total == 1 else 's' }}</span>
+<div id="audit-app"
+     data-events-url="{{ url_for('settings.audit_events') }}"
+     data-page="{{ page }}">
+  <div class="audit-top">
+    <div class="audit-head">
+      <h1>Audit log</h1>
+      <span class="audit-sub" id="audit-count"></span>
+    </div>
+    <form class="audit-filters" method="get">
+      <input class="tool" type="search" name="q" value="{{ q }}" placeholder="Search user, action, target, IP…" autocomplete="off">
+      <select class="tool" name="action" aria-label="Filter by action">
+        <option value="">All actions</option>
+        {% for a in actions %}
+        <option value="{{ a }}" {{ 'selected' if action == a }}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </form>
   </div>
-  <form class="audit-filters" method="get">
-    <input type="search" name="q" value="{{ q }}" placeholder="Search user, action, target, IP…">
-    <select name="action">
-      <option value="">All actions</option>
-      {% for a in actions %}
-      <option value="{{ a }}" {{ 'selected' if action == a }}>{{ a }}</option>
-      {% endfor %}
-    </select>
-    <select name="status">
-      <option value="">Any status</option>
-      <option value="ok" {{ 'selected' if status == 'ok' }}>Succeeded</option>
-      <option value="failed" {{ 'selected' if status == 'failed' }}>Failed</option>
-    </select>
-    <button class="tool" type="submit">Filter</button>
-  </form>
+
+  <div class="audit-table" id="audit-table" hidden>
+    <div class="audit-row audit-header">
+      <span>Time</span><span>User</span><span>Action</span><span>Target</span><span>IP</span>
+    </div>
+    <div id="audit-rows"></div>
+  </div>
+  <p class="audit-empty" id="audit-empty" hidden>No events found.</p>
+  <nav class="audit-pager" id="audit-pager" aria-label="Pagination" hidden></nav>
 </div>
 
-{% if events %}
-<div class="audit-table">
-  <div class="audit-row audit-header">
-    <span>Time</span><span>User</span><span>Action</span><span>Target</span><span>IP</span>
-  </div>
-  {% for e in events %}
-  <div class="audit-row">
-    <time datetime="{{ e.created_at.isoformat() }}" title="{{ e.created_at }}">
-      {{ e.created_at.strftime('%d %b %H:%M:%S') }}
-    </time>
-    <span class="audit-user">{{ e.username }}</span>
-    <span>
-      <span class="badge badge-{{ 'info' if e.success else 'error' }}"
-            {% if e.detail %}title="{{ e.detail }}"{% endif %}>{{ e.action }}{{ '' if e.success else ' (failed)' }}</span>
-    </span>
-    <span class="audit-target">{{ e.target_type }}: {{ e.target_name or '-' }}</span>
-    <span class="audit-ip">{{ e.ip or '-' }}</span>
-  </div>
-  {% endfor %}
-</div>
-
-{% if pagination.pages > 1 %}
-<nav class="audit-pager" aria-label="Pagination">
-  {% if pagination.has_prev %}
-  <a href="{{ url_for('settings.audit_index', page=pagination.prev_num, q=q, action=action, status=status) }}">&laquo; Prev</a>
-  {% endif %}
-  <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
-  {% if pagination.has_next %}
-  <a href="{{ url_for('settings.audit_index', page=pagination.next_num, q=q, action=action, status=status) }}">Next &raquo;</a>
-  {% endif %}
-</nav>
-{% endif %}
-{% else %}
-<p class="audit-empty">No events found.</p>
-{% endif %}
+<script src="{{ url_for('static', filename='js/audit.js') }}" defer></script>
 {% endblock %}

@@ -5,3 +5,4 @@ __pycache__
 *.pyc
 data
 docker-compose.override.yaml
+new-migration.sh

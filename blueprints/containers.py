@@ -61,7 +61,6 @@ def run_action(name, action):
         return redirect(url_for("containers.list_all"))
 
     if name == SELF_NAME and action in ("stop", "restart"):
-        audit.record(f"container.{action}", "container", name, False, "Blocked: Hubl cannot control itself.")
         flash("Hubl cannot stop or restart itself from its own interface.", "error")
         return redirect(url_for("containers.list_all"))
 
@@ -75,10 +74,10 @@ def run_action(name, action):
     except Exception as e:
         error = f"Could not {action} '{name}': {e}"
 
-    audit.record(f"container.{action}", "container", name)
     if error:
         flash(error, "error")
     else:
+        audit.record(f"container.{action}", "container", name)
         flash(f"Container '{name}' {PAST_TENSE[action]} successfully.", "success")
 
     return redirect(url_for("containers.list_all"))
