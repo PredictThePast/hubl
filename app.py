@@ -3,12 +3,13 @@ import os
 import click
 from flask import Flask, abort, g, redirect, request, session, url_for
 
-from blueprints import auth, containers, home, settings, setup, vms
+from blueprints import auth, containers, home, setup, vms
+from blueprints.settings import bp as settings_bp
 from config import Config
 from database import db, migrate
 import database.models  # noqa: F401
 from database.models import User
-from services import settings, setup_token
+from services import setup_token
 
 from flask import flash, render_template
 from flask_wtf.csrf import CSRFError
@@ -39,7 +40,7 @@ def create_app():
     csrf.init_app(app)
     limiter.init_app(app)
 
-    app.register_blueprint(settings.bp)
+    app.register_blueprint(settings_bp)
     app.register_blueprint(setup.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(home.bp)

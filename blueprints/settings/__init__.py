@@ -1,4 +1,4 @@
-from flask import Blueprint, redirect, url_for
+from flask import Blueprint, redirect, url_for, g
 
 bp = Blueprint("settings", __name__, url_prefix="/settings")
 

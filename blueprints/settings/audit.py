@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request
+from flask import render_template, request
 from sqlalchemy import or_
 
 from database import db

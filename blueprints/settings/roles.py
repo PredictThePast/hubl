@@ -2,7 +2,7 @@ import re
 
 from . import bp
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import flash, redirect, render_template, request, url_for
 
 from database import db
 from database.models import Permission, Role, User

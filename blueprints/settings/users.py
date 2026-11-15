@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from flask import flash, g, redirect, render_template, request, url_for
 from sqlalchemy.exc import IntegrityError
 
 from config import Config
@@ -115,7 +115,7 @@ def users_edit(user_id):
     )
 
 
-@bp.route("/users<int:user_id>/delete", methods=["POST"])
+@bp.route("/users/<int:user_id>/delete", methods=["POST"])
 def users_delete(user_id):
     user = db.get_or_404(User, user_id)
 
