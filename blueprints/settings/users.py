@@ -7,9 +7,6 @@ from database.models import Role, User
 
 from . import bp
 
-bp = Blueprint("users", __name__, url_prefix="/users")
-
-
 def _is_active_admin(user):
     return user.is_active and any(r.name == "admin" for r in user.roles)
 
@@ -38,13 +35,13 @@ def _all_roles():
     return Role.query.order_by(Role.name).all()
 
 
-@bp.route("/")
+@bp.route("/users")
 def users_index():
     users = User.query.order_by(User.username).all()
     return render_template("settings/users/index.html", users=users, roles=_all_roles())
 
 
-@bp.route("/create", methods=["POST"])
+@bp.route("/users/create", methods=["POST"])
 def users_create():
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
@@ -76,7 +73,7 @@ def users_create():
     return redirect(url_for("settings.users_index"))
 
 
-@bp.route("/<int:user_id>", methods=["GET", "POST"])
+@bp.route("/users/<int:user_id>", methods=["GET", "POST"])
 def users_edit(user_id):
     user = db.get_or_404(User, user_id)
     is_self = user.id == g.user.id
@@ -118,7 +115,7 @@ def users_edit(user_id):
     )
 
 
-@bp.route("/<int:user_id>/delete", methods=["POST"])
+@bp.route("/users<int:user_id>/delete", methods=["POST"])
 def users_delete(user_id):
     user = db.get_or_404(User, user_id)
 

@@ -23,11 +23,11 @@
           <td>{{ counts[r.id] }}</td>
           <td class="col-actions">
             <div class="actions">
-              <a class="btn" href="{{ url_for('roles.edit', role_id=r.id) }}">
+              <a class="btn" href="{{ url_for('settings.roles_edit', role_id=r.id) }}">
                 {{ 'View' if r.name == 'admin' else 'Edit' }}
               </a>
               {% if not r.is_system and r.name != 'admin' %}
-              <form method="post" action="{{ url_for('roles.delete', role_id=r.id) }}"
+              <form method="post" action="{{ url_for('settings.roles_delete', role_id=r.id) }}"
                     data-confirm="Delete role {{ r.name }}?"
                     data-confirm-title="Delete role" data-confirm-label="Delete">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -45,7 +45,7 @@
 
 <section class="panel">
   <h2>New role</h2>
-  <form method="post" action="{{ url_for('roles.create') }}" class="stack">
+  <form method="post" action="{{ url_for('settings.roles_create') }}" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Name
       <small>Lowercase letters, digits, '-' or '_'.</small>

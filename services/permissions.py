@@ -19,6 +19,6 @@ def required_permission(endpoint, view_args):
         return True, "vms.destroy" if action == "destroy" else "vms.control"
     if endpoint in ENDPOINT_PERMISSIONS:
         return True, ENDPOINT_PERMISSIONS[endpoint]
-    if endpoint.startswith(("users.", "roles.")):
+    if endpoint.startswith(("settings.index")):
         return True, "users.manage"
     return False, None

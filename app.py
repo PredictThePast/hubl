@@ -3,7 +3,7 @@ import os
 import click
 from flask import Flask, abort, g, redirect, request, session, url_for
 
-from blueprints import auth, containers, home, roles, setup, users, vms
+from blueprints import auth, containers, home, settings, setup, vms
 from config import Config
 from database import db, migrate
 import database.models  # noqa: F401
@@ -39,8 +39,7 @@ def create_app():
     csrf.init_app(app)
     limiter.init_app(app)
 
-    app.register_blueprint(users.bp)
-    app.register_blueprint(roles.bp)
+    app.register_blueprint(settings.bp)
     app.register_blueprint(setup.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(home.bp)

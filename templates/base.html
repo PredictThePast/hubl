@@ -25,8 +25,8 @@
             {% if 'vms' in active_modules and can('vms.view') %}
             <a href="{{ url_for('vms.list_all') }}"{% if current == 'vms' %} aria-current="page"{% endif %}>VMs</a>
             {% endif %}
-            {% if can('users.manage') %}
-            <a href="{{ url_for('users.index') }}"{% if current in ('users', 'roles') %} aria-current="page"{% endif %}>Settings</a>
+            {% if can('users.manage') or can('audit.view') %}
+            <a href="{{ url_for('settings.index') }}"{% if request.blueprint == 'settings' %} aria-current="page"{% endif %}>Settings</a>
             {% endif %}
         </nav>
 

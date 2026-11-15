@@ -3,13 +3,12 @@ from sqlalchemy import or_
 
 from database import db
 from database.models import AuditLog
-
-bp = Blueprint("audit", __name__, url_prefix="/audit")
+from . import bp
 
 PER_PAGE = 50
 
 
-@bp.route("/")
+@bp.route("/audit")
 def audit_index():
     q = request.args.get("q", "").strip()
     action = request.args.get("action", "").strip()
@@ -37,6 +36,6 @@ def audit_index():
     actions = [a for (a,) in db.session.query(AuditLog.action).distinct().order_by(AuditLog.action)]
 
     return render_template(
-        "settings/audit/index.html", pagination=pagination, events=pagination.items,
+        "settings/audit/audit.html", pagination=pagination, events=pagination.items,
         actions=actions, q=q, action=action, status=status,
     )

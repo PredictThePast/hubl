@@ -29,9 +29,9 @@
           <td>{{ u.last_login_at.strftime('%Y-%m-%d %H:%M') if u.last_login_at else 'never' }}</td>
                     <td class="col-actions">
             <div class="actions">
-              <a class="btn" href="{{ url_for('users.edit', user_id=u.id) }}">Edit</a>
+              <a class="btn" href="{{ url_for('settings.users_edit', user_id=u.id) }}">Edit</a>
               {% if u.id != current_user.id %}
-              <form method="post" action="{{ url_for('users.delete', user_id=u.id) }}"
+              <form method="post" action="{{ url_for('settings.users_delete', user_id=u.id) }}"
                     data-confirm="Delete {{ u.username }}? This cannot be undone."
                     data-confirm-title="Delete user" data-confirm-label="Delete">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -49,7 +49,7 @@
 
 <section class="panel">
   <h2>New user</h2>
-  <form method="post" action="{{ url_for('users.create') }}" class="stack">
+  <form method="post" action="{{ url_for('settings.users_create') }}" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Username
       <input name="username" type="text" maxlength="64" autocomplete="off" required>
