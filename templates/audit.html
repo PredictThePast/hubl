@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/audit.css') }}">
+{% endblock %}
+{% block title %}Audit log - Hubl{% endblock %}
+
+{% block content %}
+<div class="audit-top">
+  <div class="audit-head">
+    <h1>Audit log</h1>
+    <span class="audit-sub">{{ events|length }} events</span>
+  </div>
+  <form class="audit-filters" method="get">
+    <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search user, action, target…">
+    <select name="action">
+      <option value="">All actions</option>
+      {% for a in actions %}
+      <option value="{{ a }}" {{ 'selected' if request.args.get('action') == a }}>{{ a }}</option>
+      {% endfor %}
+    </select>
+    <button class="tool" type="submit">Filter</button>
+  </form>
+</div>
+
+{% if events %}
+<div class="audit-table">
+  <div class="audit-row audit-header">
+    <span>Time</span><span>User</span><span>Action</span><span>Target</span><span>IP</span>
+  </div>
+  {% for e in events %}
+  <div class="audit-row">
+    <time datetime="{{ e.created_at.isoformat() }}" title="{{ e.created_at }}">
+      {{ e.created_at.strftime('%d %b %H:%M:%S') }}
+    </time>
+    <span class="audit-user">{{ e.username }}</span>
+    <span><span class="badge badge-{{ e.level or 'info' }}">{{ e.action }}</span></span>
+    <span class="audit-target">{{ e.target or '-' }}</span>
+    <span class="audit-ip">{{ e.ip or '-' }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="audit-empty">No events found.</p>
+{% endif %}
+{% endblock %}
