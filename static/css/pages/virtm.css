@@ -130,8 +130,8 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
-.pending-note.warn { color: #d9930d; }
-.pending-note.warn .mini-spinner { display: none; }
+
+.mini-spinner { display: none; }
 
 .mini-spinner {
   width: 1rem;

@@ -41,6 +41,72 @@
     save();
   }
 
+    const QUEUE = "hubl.toast.queue";
+
+  function showToast(kind, text) {
+    if (!KINDS.has(kind)) kind = "info";
+    let box = document.querySelector(".toasts");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "toasts";
+      box.setAttribute("aria-label", "Notifications");
+      document.body.appendChild(box);
+    }
+
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${kind}`;
+    toast.setAttribute("role", kind === "error" ? "alert" : "status");
+
+    const icon = document.createElement("span");
+    icon.className = "toast-icon";
+    icon.setAttribute("aria-hidden", "true");
+
+    const msg = document.createElement("p");
+    msg.className = "toast-text";
+    msg.textContent = text;
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", "Dismiss");
+    close.textContent = "×";
+
+    const dismiss = () => {
+      if (toast.classList.contains("toast-out")) return;
+      toast.classList.add("toast-out");
+      setTimeout(() => toast.remove(), 220);
+    };
+    close.addEventListener("click", dismiss);
+    if (kind !== "error") setTimeout(dismiss, 5000);
+
+    toast.append(icon, msg, close);
+    box.appendChild(toast);
+  }
+
+  function addItem(kind, text) {
+    const ts = Date.now();
+    items = [{
+      id: `${ts}-${Math.random().toString(36).slice(2, 7)}`,
+      kind: KINDS.has(kind) ? kind : "info",
+      text, ts, read: false,
+    }, ...items].slice(0, MAX);
+    save();
+  }
+
+  // Used by other scripts (e.g. vms.js) to raise a notification without a page load
+  window.hublNotify = (kind, text) => {
+    addItem(kind, text);
+    showToast(kind, text);
+    render();
+  };
+
+  // Notifications queued by a page that reloaded right after
+  try {
+    const queued = JSON.parse(sessionStorage.getItem(QUEUE)) || [];
+    sessionStorage.removeItem(QUEUE);
+    queued.forEach((q) => { addItem(q.kind, q.text); showToast(q.kind, q.text); });
+  } catch {}
+
   function renderBadge() {
     const unread = items.filter((n) => !n.read).length;
     badge.hidden = unread === 0;
