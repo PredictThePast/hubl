@@ -4,14 +4,14 @@
 
   const KEY = "hubl.vms.pending";
   const POLL_MS = 1500;
-  const LIMITS = { start: 30000, shutdown: 120000, destroy: 15000, reboot: 3000 };
+  const LIMITS = { start: 20000, shutdown: 45000, destroy: 10000, reboot: 3000 };
   const LABELS = {
     start: "Starting…", shutdown: "Shutting down…",
     destroy: "Forcing off…", reboot: "Rebooting…",
   };
   const GIVE_UP = {
     start: "Didn't start in time.",
-    shutdown: "Didn't shut down. The guest may be ignoring the request; try Force off.",
+    shutdown: "Still running. The guest may be ignoring the request; try Force off.",
     destroy: "Still running after force off.",
   };
 
@@ -21,11 +21,11 @@
 
   function load() {
     try {
-      const v = JSON.parse(sessionStorage.getItem(KEY));
+      const v = JSON.parse(localStorage.getItem(KEY));
       return v && typeof v === "object" ? v : {};
     } catch { return {}; }
   }
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(pending)); } catch {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(pending)); } catch {} };
 
   // True when the page was rendered with the VM already in the target state
   function alreadyDone(name, p) {
@@ -91,10 +91,20 @@
     el.lastChild.textContent = GIVE_UP[p.op] || "Timed out.";
   }
 
-  Object.entries(pending).forEach(([name, p]) => mark(name, p));
-  if (!Object.keys(pending).length) return;
-
+  let timer = null;
   let failures = 0;
+
+  function startPolling() {
+    if (timer || !Object.keys(pending).length) return;
+    failures = 0;
+    timer = setInterval(tick, POLL_MS);
+    tick();
+  }
+
+  function stopPolling() {
+    clearInterval(timer);
+    timer = null;
+  }
 
   async function tick() {
     let active = null;
@@ -111,10 +121,10 @@
       for (const [name, p] of Object.entries(pending)) giveUp(name, p);
       pending = {};
       save();
-      clearInterval(timer);
+      stopPolling();
       return;
     }
-    
+
     const t = Date.now();
     let reload = false;
     for (const [name, p] of Object.entries(pending)) {
@@ -135,9 +145,24 @@
     save();
 
     if (reload) { location.reload(); return; }
-    if (!Object.keys(pending).length) clearInterval(timer);
+    if (!Object.keys(pending).length) stopPolling();
   }
 
-  const timer = setInterval(tick, POLL_MS);
-  tick();
+  // Another tab changed the pending list
+  window.addEventListener("storage", (ev) => {
+    if (ev.key !== KEY) return;
+    const next = load();
+
+    const removed = Object.keys(pending).some((n) => !(n in next));
+    if (removed) { location.reload(); return; }
+
+    for (const [name, p] of Object.entries(next)) {
+      if (!(name in pending)) mark(name, p);
+    }
+    pending = next;
+    startPolling();
+  });
+
+  Object.entries(pending).forEach(([name, p]) => mark(name, p));
+  startPolling();
 })();
