@@ -19,7 +19,7 @@
 
 
 <div class="table-wrap">
-  <table class="data-table">
+    <table class="data-table" data-status-url="{{ url_for('vms.status') }}">
     <thead>
       <tr>
         <th>Name</th>
@@ -32,7 +32,7 @@
     <tbody>
       {% for v in vms %}
       {% set state = "running" if v.active else "stopped" %}
-      <tr>
+      <tr data-vm="{{ v.name }}" data-active="{{ 1 if v.active else 0 }}">
         <td class="name">{{ v.name }}</td>
         <td><span class="status status-{{ state }}">{{ state }}</span></td>
         <td class="num">{{ v.cpus }}</td>
@@ -61,4 +61,5 @@
   </table>
 </div>
 {% endif %}
+<script src="{{ url_for('static', filename='js/vms.js') }}" defer></script>
 {% endblock %}

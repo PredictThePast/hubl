@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import Blueprint, jsonify, render_template, redirect, url_for, flash
 from services import audit, kvm_client
 
 bp = Blueprint("vms", __name__, url_prefix="/vms")
@@ -19,6 +19,15 @@ def list_all():
         items = []
     return render_template("vms/list.html", vms=items)
 
+@bp.route("/status")
+def status():
+    try:
+        items = kvm_client.list_all()
+    except Exception:
+        return jsonify(error="libvirt unavailable"), 503
+    return jsonify(vms={v["name"]: v["active"] for v in items})
+
+
 @bp.route("/<name>/<action>", methods=["POST"])
 def run_action(name, action):
     action = action.lower()
@@ -30,8 +39,8 @@ def run_action(name, action):
         kvm_client.run_action(name, action)
     except Exception as e:
         flash(f"Could not {action} '{name}': {e}", "error")
-    else:
-        audit.record(f"vm.{action}", "vm", name, {"forced": action == "destroy"})
-        flash(f"VM '{name}' {ACTIONS[action]}.", "success")
+        return redirect(url_for("vms.list_all"))
 
-    return redirect(url_for("vms.list_all"))
+    audit.record(f"vm.{action}", "vm", name, {"forced": action == "destroy"})
+    flash(f"VM '{name}' {ACTIONS[action]}.", "success")
+    return redirect(url_for("vms.list_all", pending=name, op=action))

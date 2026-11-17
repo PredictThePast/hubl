@@ -8,6 +8,7 @@ ENDPOINT_PERMISSIONS = {
     "containers.list_all": "containers.view",
     "containers.logs": "containers.logs",
     "vms.list_all": "vms.view",
+    "vms.status": "vms.view",
 }
 
 
