@@ -16,6 +16,10 @@ def required_permission(endpoint, view_args):
     """Return (known, code). known=False means the endpoint is not mapped (deny)."""
     if endpoint == "containers.run_action":
         return True, "containers.control"
+    if endpoint in ("containers.stack_new", "containers.stack_create"):
+        return True, "containers.create"
+    if endpoint in ("containers.stack_list", "containers.stack_edit", "containers.stack_validate", "containers.stack_deploy"):
+        return True, "containers.edit"
     if endpoint == "vms.run_action":
         action = (view_args or {}).get("action", "").lower()
         return True, "vms.destroy" if action == "destroy" else "vms.control"
@@ -25,4 +29,5 @@ def required_permission(endpoint, view_args):
         return True, "audit.view"
     if endpoint.startswith("settings."):
         return True, "users.manage"
+        
     return False, None

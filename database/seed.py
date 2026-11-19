@@ -5,6 +5,8 @@ PERMISSIONS = {
     "containers.view": "View containers",
     "containers.control": "Start, stop and restart containers",
     "containers.logs": "Read container logs",
+    "containers.create": "Create containers and compose stacks",
+    "containers.edit": "Edit compose files and redeploy stacks",
     "vms.view": "View virtual machines",
     "vms.control": "Start, shut down and reboot VMs",
     "vms.destroy": "Force power off VMs",
@@ -13,6 +15,7 @@ PERMISSIONS = {
     "users.manage": "Manage users and roles",
     "settings.manage": "Change Hubl settings",
     "audit.view": "View the audit log",
+    
 }
 
 VIEW_ONLY = [c for c in PERMISSIONS if c.endswith(".view")] + ["containers.logs"]
