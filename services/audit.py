@@ -7,7 +7,6 @@ from database.models import AuditLog
 
 log = logging.getLogger(__name__)
 
-
 def record(action, target_type, target_name, meta=None, user=None):
     """Write one audit entry for a successful action. Never raises."""
     user = user or g.get("user")

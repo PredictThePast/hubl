@@ -27,7 +27,6 @@ def status():
         return jsonify(error="libvirt unavailable"), 503
     return jsonify(vms={v["name"]: v["active"] for v in items})
 
-
 @bp.route("/<name>/<action>", methods=["POST"])
 def run_action(name, action):
     action = action.lower()
